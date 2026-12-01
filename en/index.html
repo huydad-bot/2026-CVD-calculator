@@ -12,6 +12,34 @@
   gtag('config', 'G-8RM1HWKB9B');
 </script>
 <title>ACC/AHA PREVENT ASCVD Risk &amp; Lipid Treatment Decision Tool</title>
+<style id="themeStyle">
+/* ── Night mode: gently invert the whole page (white background → dark gray, black text → light gray, hues preserved) ── */
+html{background:#f4f3f0}
+html.theme-dark{filter:invert(.88) hue-rotate(180deg) saturate(.9)}
+html.theme-anim{transition:filter .4s ease}
+/* Modal backdrops: keep them dark after inversion */
+html.theme-dark [style*="inset:0"][style*="rgba(0,0,0"],
+html.theme-dark [style*="inset: 0"][style*="rgba(0, 0, 0"],
+html.theme-dark #ckmPanelBackdrop{background:rgba(255,255,255,.5)!important}
+/* Dark header bars and buttons keep their original hue, with less glare */
+html.theme-dark .sec,html.theme-dark .pbtn{filter:invert(.88) hue-rotate(180deg)}
+@media print{html.theme-dark{filter:none!important}}
+</style>
+<script>
+(function(){
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function isNight(){var h=new Date().getHours();return h>=19||h<7}
+  function apply(){
+    var dark = (mq&&mq.matches) || isNight();
+    document.documentElement.classList.toggle('theme-dark',dark);
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded',apply);
+  if(mq){ if(mq.addEventListener) mq.addEventListener('change',apply); else if(mq.addListener) mq.addListener(apply); }
+  setInterval(apply,60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)apply()});
+})();
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Segoe UI',sans-serif;font-size:15px;background:#f4f3f0;color:#1a1a18;line-height:1.6;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -332,7 +360,7 @@ body.mode-simple .detail-only{display:none !important}
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       How to use this tool
     </button>
-    <button class="pbtn" onclick="window.print()" style="background:#5a5a58;font-size:12.5px;padding:5px 11px;width:100%">
+    <button class="pbtn" onclick="printResults()" style="background:#5a5a58;font-size:12.5px;padding:5px 11px;width:100%">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       Print / Save as PDF
     </button>
@@ -411,8 +439,8 @@ body.mode-simple .detail-only{display:none !important}
         <summary><span class="hs-n" style="background:#5a7a3a">3</span>Detailed Guide (step by step)</summary>
         <div class="hs-b">
           <ol>
-            <li><b>Basic Info &amp; Labs</b> — for a postprandial sample, check <span class="hs-k">Non-fasting</span> (the TG threshold changes from fasting ≥150 to non-fasting ≥175). If eGFR is left blank, 90 is used.</li>
-            <li><b>Additional inputs (UACR · HbA1c · height/weight)</b> — UACR and HbA1c each trigger the corresponding PREVENT add-on model even when entered alone (Full model if both are entered). <b>UACR changes the risk substantially, so always check the unit (mg/g).</b> BMI affects heart failure risk only.</li>
+            <li><b>Basic Info &amp; Labs</b> — for a postprandial sample, check <span class="hs-k">Non-fasting</span> (the TG threshold changes from fasting ≥150 to non-fasting ≥175). eGFR is a required PREVENT variable — results are shown only when it is entered (a blank is never replaced with a normal value).</li>
+            <li><b>Additional inputs (UACR · HbA1c · height/weight)</b> — UACR and HbA1c each trigger the corresponding PREVENT add-on model even when entered alone (Full model if both are entered). <b>UACR changes the risk substantially, so always check the unit (mg/g).</b> BMI affects heart failure (HF) risk only and is a required PREVENT-HF variable; if it is blank, HF risk is shown as 'BMI required' and not calculated (Total CVD, ASCVD and the risk category do not depend on BMI).</li>
             <li><b>Currently on a statin</b> — pre-treatment lipids are back-calculated from the average response for the selected statin intensity. The risk category is based on the <b>pre-treatment baseline</b>; on-treatment risk is shown alongside for reference. The result summary reflects whether the current target is met.</li>
             <li><b>Special conditions (Detailed mode)</b> — HIV (stable cART), confirmed HeFH (clinical or genetic), statin intolerance (muscle symptoms on 2 or more statins, one at the lowest approved dose — 2026 Figure 18)</li>
             <li><b>Risk enhancers</b> — triglycerides, albuminuria, CKD, ABI and others are checked automatically from the inputs. <b>Diabetes-specific risk enhancers</b> (Table 17: duration, albuminuria, eGFR&lt;60, retinopathy, neuropathy, ABI&lt;0.9) are enabled only when diabetes is checked in Basic Info.</li>
@@ -432,7 +460,7 @@ body.mode-simple .detail-only{display:none !important}
         <div class="hs-b">
           <ul>
             <li><b>Order of precedence</b>: ASCVD (secondary prevention) → severe hypercholesterolemia (LDL ≥190 / non-HDL ≥220 / apoB ≥140) → diabetes → subclinical atherosclerosis (CAC etc.) → PREVENT risk category. If an earlier step applies, the decision is made regardless of the PREVENT score.</li>
-            <li><b>Category boundaries</b>: PREVENT risk is rounded to the displayed precision (one decimal) before classification (e.g. 2.97% → 3.0% → borderline risk).</li>
+            <li><b>Category boundaries</b>: PREVENT categories (3% · 5% · 10%) are assigned from the <b>unrounded</b> calculated risk (e.g. 2.97% → low risk). Values are displayed to one decimal; when rounding would reach a boundary, two decimals are shown so the display never contradicts the category (e.g. 2.97%).</li>
             <li><b>Exceptions at low risk (&lt;3%)</b>: with 30-year ASCVD ≥10% (age 30–59) or LDL-C 160–189, starting a moderate-intensity statin is reasonable (COR 2a). In this case risk enhancers are not used in the prescribing decision.</li>
             <li><b>Borderline/intermediate risk</b>: risk enhancers support a shared decision toward starting a statin. <b>If CAC has been measured, the CAC result takes precedence</b> (CPR — Calculate → Personalize → Reclassify).</li>
             <li><b>CAC = 0 + carotid plaque</b>: treated as conflicting findings and shown as a shared decision (moderate-intensity statin vs lifestyle + reassessment).</li>
@@ -451,7 +479,7 @@ body.mode-simple .detail-only{display:none !important}
           <ul>
             <li>PREVENT applies to <b>adults aged 30–79 without existing cardiovascular disease (primary prevention)</b>. Secondary prevention and LDL ≥190 are judged by criteria independent of PREVENT, and the NNT shown in these cases may underestimate the benefit.</li>
             <li>ApoB is not a PREVENT input; it is used only for risk-enhancer detection and target assessment.</li>
-            <li>In end-stage kidney disease (eGFR &lt;15 / dialysis level), newly starting a statin is not recommended (COR 3), and individual consultation is shown.</li>
+            <li>In patients on <b>maintenance dialysis</b> (‘Currently on maintenance dialysis’ checked), newly starting a statin is not recommended (COR 3), and individual consultation is shown. An eGFR &lt;15 without dialysis (CKD G5, non-dialysis) is treated as non-dialysis CKD.</li>
             <li>Pediatric criteria, HoFH management and LDL apheresis are not included in the calculation logic.</li>
             <li>This tool supports clinical decision-making; the final prescribing decision rests on the clinician’s judgment of the individual patient.</li>
           </ul>
@@ -722,7 +750,7 @@ document.addEventListener('keydown', function(e){
 
     <div style="padding:18px 22px 22px;max-height:85vh;overflow-y:auto">
       <div style="font-size:12.5px;color:#73726c;line-height:1.6;margin-bottom:14px">
-        The guideline does not treat every patient with one unified risk score. Instead, it splits patients into <b>6 separate management pathways based on patient characteristics</b>. When a patient falls into more than one group, the <b>stricter</b> pathway applies.
+        The guideline does not treat every patient with one unified risk score. Instead, it splits patients into <b>6 separate management pathways based on patient characteristics</b>. When a patient falls into more than one group, the <b>LDL-C pathway (statin intensity and LDL-C/non-HDL-C goals) follows the stricter group</b>. <b>Hypertriglyceridemia (group 6) is not chosen instead of another group but applied in parallel</b> — e.g. with LDL-C 220 + TG 650, LDL lowering for severe hypercholesterolemia and the TG ≥500 pathway (secondary causes, TG lowering to reduce pancreatitis risk) are applied together. Diabetes-specific recommendations (e.g. IPE) are added when applicable.
       </div>
 
       <div style="overflow-x:auto">
@@ -938,10 +966,10 @@ var GLOSSARY=[
   {abbr:'non-HDL',full:'non-HDL Cholesterol',ko:'Non-HDL cholesterol',desc:'= TC − HDL-C. Includes VLDL, IDL and Lp(a). Second-best marker when ApoB is unavailable. Targets: very high risk <85, high risk <100, moderate <130 mg/dL'},
   {abbr:'hs-CRP',full:'high-sensitivity C-Reactive Protein',ko:'High-sensitivity C-reactive protein',desc:'Marker of systemic inflammation. Risk enhancer if ≥2.0 mg/L on 2 or more measurements. JUPITER showed fewer ASCVD events when statins lowered hs-CRP. Rosuvastatin particularly effective'},
   {abbr:'CRP',full:'C-Reactive Protein',ko:'C-reactive protein',desc:'See hs-CRP. High-sensitivity CRP is used for cardiovascular risk assessment'},
-  {abbr:'CKD',full:'Chronic Kidney Disease',ko:'Chronic kidney disease',desc:'ASCVD risk enhancer at eGFR 15–59 mL/min/1.73m². Applied automatically under age 40. eGFR <30 requires statin dose adjustment'},
+  {abbr:'CKD',full:'Chronic Kidney Disease',ko:'Chronic kidney disease',desc:'ASCVD risk enhancer at eGFR <60 mL/min/1.73m² (non-dialysis). Applied automatically under age 40. eGFR <30 requires statin dose adjustment'},
   {abbr:'eGFR',full:'estimated Glomerular Filtration Rate',ko:'Estimated glomerular filtration rate',desc:'CKD-EPI 2021 equation. A PREVENT model variable (mg/dL). <60: CKD, <15: end-stage renal disease'},
   {abbr:'UACR',full:'Urine Albumin-to-Creatinine Ratio',ko:'Urine albumin-to-creatinine ratio',desc:'Marker of kidney damage (mg/g). 30 or more: microalbuminuria. 300 or more: macroalbuminuria. A PREVENT 2023 variable'},
-  {abbr:'HbA1c',full:'Hemoglobin A1c (Glycated Hemoglobin)',ko:'Glycated hemoglobin',desc:'*Marker of 3-month glycemic control (%). 5.7–6.4%: prediabetes. ≥6.5%: diagnostic of diabetes.<br><br>*A PREVENT 2023 variable. Applied with the hba1cDm coefficient with diabetes (dm=1) and the hba1cNoDm coefficient without (dm=0). Entered alone, the PREVENT HbA1c-specific model (AHA Supplementary Table S12.C/H) is applied and reflected in risk. If UACR is also entered, the Full model is applied'},
+  {abbr:'HbA1c',full:'Hemoglobin A1c (Glycated Hemoglobin)',ko:'Glycated hemoglobin',desc:'*Marker of 3-month glycemic control (%). 5.7–6.4%: prediabetes. ≥6.5%: diagnostic of diabetes.<br><br>*A PREVENT 2023 variable. Applied with the hba1cDm coefficient with diabetes (dm=1) and the hba1cNoDm coefficient without (dm=0) (AHA 2026-10-14 correction applied: coefficient order non-diabetes → diabetes). Entered alone, the PREVENT HbA1c-specific model (AHA Supplementary Table S12.C/H) is applied and reflected in risk. If UACR is also entered, the Full model is applied'},
   {abbr:'BMI',full:'Body Mass Index',ko:'Body mass index',desc:'Weight (kg) / height (m²). ≥25: overweight, ≥30: obesity, ≥35: severe obesity (CKM risk enhancer). A PREVENT model variable'},
   {abbr:'CAC',full:'Coronary Artery Calcification (Score)',ko:'Coronary artery calcium score',desc:'*CT-based quantitative marker of subclinical atherosclerosis.<br><br>*CAC=0: low 10-year risk (not proof of absence) — statin deferral reasonable, stays on the Group 1 (PREVENT) track. Once CAC≥1 (positive) is confirmed, switch from Group 1 to Group 5 (subclinical atherosclerosis) criteria: 1–99 moderate-intensity statin recommended (LDL<100), 100–299 or ≥75th percentile is a sufficient condition for high-intensity statin (LDL<70), 300–999 high-intensity statin, ≥1000 very-high-risk level (LDL<55)'},
   {abbr:'ABI',full:'Ankle-Brachial Index',ko:'Ankle-brachial index',desc:'<0.9: peripheral artery disease (PAD). If asymptomatic, a risk enhancer (LDL<100). With claudication, revascularization or ulcers, switch to ASCVD secondary prevention. >1.40: non-compressible due to vascular calcification — toe-brachial index recommended'},
@@ -958,7 +986,7 @@ var GLOSSARY=[
   {abbr:'PCSK9',full:'Proprotein Convertase Subtilisin/Kexin type 9',ko:'PCSK9 (proprotein convertase subtilisin/kexin type 9)',desc:'Degrades LDL receptors, raising LDL-C. Inhibitors (evolocumab, alirocumab): additional 50–60% LDL reduction. Step-3 add-on when very-high-risk patients miss target on statin + ezetimibe'},
   {abbr:'NND',full:'Number Needed to Diagnose (diabetes)',ko:'Number needed to treat to cause one new case of diabetes',desc:'*Number of people who must take a statin for a given period for one additional case of new diabetes (an NNH restricted to diabetes). Calculation: 1 ÷ absolute risk increase.<br><br>*2026 ACC/AHA Figure 4: 10-year NND is 100 for moderate intensity and 33 for high intensity. NNT (1 ÷ 10-year risk × RRR; moderate 35%, high intensity 45%) equals NND at about 3% for moderate and about 7% for high intensity — the basis for PREVENT ≥3% as the threshold for considering primary-prevention LLT.<br><br>*Statin-associated diabetes almost always appears as an earlier diagnosis in people who already had prediabetes, and is rare with normal glucose. It is a conservative benchmark because it is compared one-to-one with prevented events (MI, stroke). Different from the program-wide pooled NNH (sum of pharmacological adverse effects, 4 years).'},
   {abbr:'NNT',full:'Number Needed to Treat',ko:'Number needed to treat',desc:'Number of patients who must be treated to prevent one event. Lower means more efficient treatment. By risk group: low ~267, borderline ~100, intermediate ~53, high-risk primary ~24, high-risk secondary ~11, very-high-risk secondary ~7'},
-  {abbr:'NNH',full:'Number Needed to Harm',ko:'needed to harm',desc:'*Number of patients who must be treated for one person to experience an adverse effect.<br><br>*Balance of benefit and harm is judged by comparing NNT with NNH. Statin NNH (4 years): new-onset diabetes (NODM) — moderate ~208, high intensity ~58 / transaminase elevation (>3×ULN) ~313 / pharmacological SAMS (true) ~13–50 / true myopathy ~2,500 / rhabdomyolysis ~8,000–12,500. Pooled NNH (RCT-based sum of pharmacological adverse effects, moderate intensity) ≈ 21 (CTT · Lancet 2026)'},
+  {abbr:'NNH',full:'Number Needed to Harm',ko:'needed to harm',desc:'*Number of patients who must be treated for one person to experience an adverse effect.<br><br>*Balance of benefit and harm is judged by comparing NNT with NNH — but do not compare the numbers directly when the observation periods (e.g. NNT 10 years, NNH 4 years) or event severity differ. In patients who already have diabetes, new-onset diabetes (NODM) is excluded from the harms. Statin NNH (4 years): new-onset diabetes (NODM) — moderate ~208, high intensity ~58 / transaminase elevation (>3×ULN) ~313 / pharmacological SAMS (true) ~13–50 / true myopathy ~2,500 / rhabdomyolysis ~8,000–12,500. Combined NNH (blinded-RCT-based, 4 years) — moderate ≈ 45 / high intensity ≈ 29 (≈ 21 / ≈ 12 if observational SAMS estimates are included)'},
   {abbr:'RRR',full:'Relative Risk Reduction',ko:'Relative risk reduction',desc:'Statins: each 38.7 mg/dL (1 mmol/L) LDL reduction gives about 22% relative reduction in ASCVD events (CTT meta-analysis). Constant regardless of baseline risk'},
   {abbr:'ARR',full:'Absolute Risk Reduction',ko:'Absolute risk reduction',desc:'Absolute proportion of events prevented over 10 years = baseline risk × RRR. Higher baseline risk → larger ARR → smaller NNT'},
   {abbr:'CTT',full:'Cholesterol Treatment Trialists Collaboration',ko:'Cholesterol Treatment Trialists Collaboration',desc:'Large meta-analysis of statin RCTs. Core evidence for about 22% RRR in ASCVD events per 1 mmol/L LDL reduction'},
@@ -1144,7 +1172,7 @@ var GLOSSARY=[
   {abbr:'SLCO1B1',full:'Solute Carrier Organic Anion Transporter 1B1 (Gene)',ko:'Solute carrier organic anion transporter 1B1 gene',desc:'*Gene encoding the OATP1B1 protein.<br><br>*Transports organic anions, including statins, into the liver at the hepatocyte basolateral membrane. SLCO1B1 c.521T>C (rs4149056) variant reduces OATP1B1 function → higher statin levels → increased risk of muscle toxicity (SAMS, rhabdomyolysis). Simvastatin and rosuvastatin are particularly susceptible. Pharmacogenomic testing (CPIC guideline) can be used.'},
   {abbr:'Apheresis',full:'LDL Apheresis (Extracorporeal LDL Removal)',ko:'LDL apheresis',desc:'*Non-drug therapy that removes LDL and Lp(a) directly from the blood by extracorporeal circulation.<br><br>*Indications: HoFH, HeFH with extreme LDL despite drug therapy, very high Lp(a) + progressive ASCVD. Performed every 2 weeks; LDL temporarily reduced 60–70% (then rebounds). Costly and time-consuming but reimbursed in some countries. Use in HoFH declining since lomitapide and PCSK9i became available.'},
   {abbr:'Epanova',full:'Epanova® (omega-3 carboxylic acids, EPA+DHA free fatty acid form)',ko:'Epanova',desc:'*Mixed EPA+DHA omega-3 free fatty acid formulation.<br><br>*In STRENGTH (2020, JAMA), no MACE reduction vs placebo (corn oil) in high-risk patients with hypertriglyceridemia (HR 0.99) — stopped early. The drug of the trial showing no cardiovascular benefit from a mixed EPA+DHA formulation, unlike high-purity EPA alone (icosapent ethyl, REDUCE-IT). Debate over possible confounding from LDL-C elevation with the corn-oil placebo.'},
-  {abbr:'CTT 2026',full:'Cholesterol Treatment Trialists 2026 Analysis (Lancet)',ko:'CTT 2026 meta-analysis',desc:'*The latest (2026) statin safety meta-analysis published by the CTT Collaboration in the Lancet.<br><br>*Key results: about 40 statin adverse-effect items analyzed with FDR correction → AST/ALT >3×ULN RR 1.41, LFT abnormality NNH ~313/4 years; myopathy rare; new-onset diabetes (NODM) RR 1.10 moderate / 1.36 high intensity; pooled NNH (pharmacological adverse effects) ≈21. Confirmed no significant signal after FDR correction for serious hepatotoxicity such as clinical liver failure or cholestasis.'},
+  {abbr:'CTT 2026',full:'Cholesterol Treatment Trialists 2026 Analysis (Lancet)',ko:'CTT 2026 meta-analysis',desc:'*The latest (2026) statin safety meta-analysis published by the CTT Collaboration in the Lancet.<br><br>*Key results: about 40 statin adverse-effect items analyzed with FDR correction → AST/ALT >3×ULN RR 1.41, LFT abnormality NNH ~313/4 years; myopathy rare; new-onset diabetes (NODM) RR 1.10 moderate / 1.36 high intensity; combined NNH (blinded-RCT-based) moderate ≈45 (≈21 if observational SAMS estimates are included). Confirmed no significant signal after FDR correction for serious hepatotoxicity such as clinical liver failure or cholestasis.'},
   {abbr:'CTT 2024',full:'CTT 2024 Diabetes Analysis (Lancet Diabetes Endocrinol)',ko:'CTT 2024 diabetes analysis',desc:'*2024 analysis of statin-associated new-onset diabetes (NODM) published by the CTT Collaboration in Lancet Diabetes & Endocrinology.<br><br>*Meta-analysis of 23 RCTs: moderate-intensity statin RR 1.10, high intensity RR 1.36 (vs placebo). NNH (4 years): moderate ~208, high intensity ~58. NODM concentrated in patients with baseline risk factors (prediabetes, obesity, metabolic syndrome, impaired fasting glucose). Pitavastatin and pravastatin relatively lower at RR 0.77–0.86.'}
 ];
 
@@ -1885,7 +1913,7 @@ function switchPPTab(idx){
       <!-- ── Tab 3: Clinical Application ── -->
       <div id="rrPanel3" style="padding:12px 13px;display:none">
         <!-- ApoB target table -->
-        <div style="font-size:11.5px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px">ApoB Targets (2026 ACC/AHA) — By Risk Category</div>
+        <div style="font-size:11.5px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px">ApoB Targets (2026 ACC/AHA) — Optional Targets by Applicable Group</div>
         <div style="overflow-x:auto;margin-bottom:10px">
           <table style="width:100%;font-size:12.5px;border-collapse:collapse;min-width:320px">
             <thead><tr style="background:#e6f1fb">
@@ -1895,11 +1923,20 @@ function switchPPTab(idx){
               <th style="padding:5px 8px;text-align:center;font-size:11.5px;font-weight:700;color:#0c447c;border-bottom:1px solid #b5d4f4">non-HDL-C Target</th>
             </tr></thead>
             <tbody>
-              <tr style="background:#f0f6fc"><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#a32d2d">Very high risk (secondary prevention VHR)</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;55 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;55 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#a32d2d">&lt;85 mg/dL</td></tr>
-              <tr><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#854f0b">High risk (secondary non-VHR / primary high risk)</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#854f0b">&lt;100 mg/dL</td></tr>
-              <tr style="background:#f8f7f5"><td style="padding:5px 8px;font-weight:700;color:#185fa5">Borderline–intermediate risk (primary prevention)</td><td style="padding:5px 8px;text-align:center;font-weight:700;color:#185fa5">&lt;100 mg/dL</td><td style="padding:5px 8px;text-align:center;font-weight:700;color:#185fa5">&lt;90 mg/dL</td><td style="padding:5px 8px;text-align:center;color:#185fa5">&lt;130 mg/dL</td></tr>
+              <tr style="background:#f0f6fc"><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#a32d2d">Secondary prevention — very high risk (VHR)</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;55 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;55 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#a32d2d">&lt;85 mg/dL</td></tr>
+              <tr><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#a32d2d">Secondary prevention — not very high risk</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#a32d2d">&lt;100 mg/dL</td></tr>
+              <tr style="background:#f8f7f5"><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#854f0b">Primary prevention — PREVENT ≥10%<br><span style="font-weight:400;font-size:11px;color:#5f5e5a">apoB target applies when TG 150–499</span></td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#854f0b">&lt;100 mg/dL</td></tr>
+              <tr><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#185fa5">Primary prevention — PREVENT &lt;10% (treated)<br><span style="font-weight:400;font-size:11px;color:#5f5e5a">apoB target applies when TG 150–499</span></td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#185fa5">&lt;100 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#185fa5">&lt;90 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#185fa5">&lt;130 mg/dL</td></tr>
+              <tr style="background:#f8f7f5"><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#854f0b">Diabetes — no risk factors or diabetes-specific risk modifiers</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;100 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;90 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#854f0b">&lt;130 mg/dL</td></tr>
+              <tr><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#a32d2d">Diabetes — PREVENT ≥10% or multiple risk factors</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#a32d2d">&lt;100 mg/dL</td></tr>
+              <tr style="background:#f8f7f5"><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#854f0b">CAC 100–999 or ≥75th percentile<br><span style="font-weight:400;font-size:11px;color:#5f5e5a">300–999: optional intensification to &lt;55 · &lt;85 · apoB &lt;55</span></td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#854f0b">&lt;70 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#854f0b">&lt;100 mg/dL</td></tr>
+              <tr><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#a32d2d">CAC ≥1000</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;55 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#a32d2d">&lt;55 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#a32d2d">&lt;85 mg/dL</td></tr>
+              <tr style="background:#f8f7f5"><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;font-weight:700;color:#5f5e5a">CAC 1–99 (&lt;75th percentile)</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#5f5e5a">&lt;100 mg/dL</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;font-weight:700;color:#5f5e5a">Not specified</td><td style="padding:5px 8px;border-bottom:1px solid #e2e0db;text-align:center;color:#5f5e5a">&lt;130 mg/dL</td></tr>
             </tbody>
           </table>
+        </div>
+        <div style="font-size:11.5px;color:#5f5e5a;line-height:1.7;margin:-4px 0 8px">
+          ※ ApoB is not a universal primary goal but an <b>optional (supplementary) goal for specific groups</b>. In PREVENT-based primary prevention (excluding the ASCVD, diabetes, severe hypercholesterolemia / FH and CAC pathways) it applies when <b>TG is 150–499 mg/dL</b> (guideline Figure 1: "if TG ≥150–499" — confirm a single value by repeat testing); otherwise the results table does not show an apoB goal.
         </div>
         <div style="background:#faeeda;border-radius:6px;padding:7px 10px;font-size:11.5px;color:#854f0b;line-height:1.7;margin-bottom:10px">
           <b>Lp(a)</b>: <b>No</b> risk-category-specific treatment target (current guideline). Considered a risk enhancer at ≥50 mg/dL (≥125 nmol/L), applied indirectly by <b>intensifying the LDL-C target by one level</b>. Formal targets are expected once siRNA trial results (OCEAN[a], etc.) are available.
@@ -2063,7 +2100,9 @@ function switchRRTab(idx){
         <span style="font-size:12.5px;color:#5f5e5a;white-space:nowrap"><span style="font-size:13.5px;font-weight:900;color:#185fa5;margin-right:2px;vertical-align:middle">●</span> eGFR</span>
         <input type="number" autocomplete="off" id="egfr" min="5" max="130" placeholder="value" style="width:55px;padding:4px 6px;border:1px solid #d0cec8;border-radius:6px;font-size:13.5px">
       </div>
-      <div style="font-size:11.5px;color:#888780;margin-top:2px"><span class="expl" style="font-size:12.5px">mL/min/1.73m²</span><span class="expl"> · if left blank, calculated with eGFR 90</span></div>
+      <div style="font-size:11.5px;color:#888780;margin-top:2px"><span class="expl" style="font-size:12.5px">mL/min/1.73m²</span><span class="expl"> · required PREVENT variable (no results if blank)</span></div>
+      <label class="ck" style="margin-top:3px;margin-bottom:0"><input type="checkbox" id="dialysis"> Currently on maintenance dialysis <span style="font-size:11.5px;color:#888780">(hemodialysis or peritoneal dialysis)</span></label>
+      <div class="expl" style="font-size:11.5px;color:#888780;margin-top:1px">※ The restriction on newly starting a statin in dialysis patients (4D · AURORA) applies only to <b>maintenance dialysis</b> — do not check for eGFR &lt;15 before dialysis (CKD G5, non-dialysis)</div>
     </div>
     <div style="font-size:12.5px;color:#185fa5;font-weight:600;margin-bottom:4px">Check any that apply</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -2080,7 +2119,7 @@ function switchRRTab(idx){
         <span style="padding-left:18px;display:block;color:#5f5e5a">ACS within the past 12 months, history of MI (other than the ACS above), history of ischemic stroke, symptomatic PAD</span>
         ② <b>1 major ASCVD event + 2 or more high-risk conditions</b>
         <span style="padding-left:18px;display:block;color:#5f5e5a">Age ≥65, CABG or PCI, current smoking, diabetes, congestive heart failure, hypertension, LDL-C ≥100 mg/dL (2.6 mmol/L) despite maximally tolerated statin + ezetimibe</span>
-        <span style="display:block;color:#5f5e5a">※ <b>ASCVD + CKD stage 3 or worse (eGFR 15–59)</b> gets the same targets as very high risk (COR 1) — auto-checked when eGFR is entered</span>
+        <span style="display:block;color:#5f5e5a">※ <b>ASCVD + CKD stage 3 or worse (eGFR &lt;60)</b> gets the same targets as very high risk (COR 1) — auto-checked when eGFR is entered</span>
         <span style="color:#a32d2d;font-weight:600">→ Check if applicable — applies an LDL-C target of &lt;55 mg/dL</span>
       </div>
     </div>
@@ -2129,6 +2168,7 @@ function switchRRTab(idx){
     </div>
     <div id="postLipidBox" style="display:none;margin-bottom:6px;padding:9px 11px;background:#f8f7f5;border:1px solid #e2e0db;border-radius:8px;font-size:14.5px">
       <div style="font-size:11.5px;font-weight:700;color:#888780;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">On-Treatment / Current Lipid Panel</div>
+      <label class="ck" style="margin-bottom:6px"><input type="checkbox" id="maxTolStatin"> Currently on the <b>maximally tolerated dose</b> <span style="font-size:11.5px;color:#888780">(cannot be up-titrated — used for IPE / non-statin add-on criteria)</span></label>
       <div id="statinBaselineHint" class="nb info" style="display:none;margin-bottom:7px">
         ℹ Entering on-treatment lab results will calculate the <b>on-treatment risk</b> shown in the results panel on the right.
       </div>
@@ -2191,7 +2231,7 @@ function switchRRTab(idx){
       </div>
     </div>
     <div class="field">
-      <span class="fl">Height / Weight → auto-calculate BMI</span>
+      <span class="fl">Height / Weight → auto-calculate BMI <span style="font-size:11.5px;font-weight:400;color:#888780">(required for HF risk)</span></span>
       <div style="display:flex;align-items:center;gap:5px">
         <input type="number" autocomplete="off" id="ht" step="1" min="100" max="220" placeholder="cm" style="width:58px">
         <input type="number" autocomplete="off" id="wt" step="0.1" min="20" max="200" placeholder="kg" style="width:58px">
@@ -2313,7 +2353,7 @@ function switchRRTab(idx){
             Details ▾<span id="ckmPanelArrow" style="display:none"></span>
           </span>
         </div>
-        <div class="expl" style="font-size:11.5px;color:#888780;margin-top:1px">Metabolic syndrome · prediabetes · severe obesity · MASLD · sleep apnea · hyperuricemia</div>
+        <div class="expl" style="font-size:11.5px;color:#888780;margin-top:1px">Metabolic syndrome · prediabetes · obesity — counted as a single risk enhancer</div>
       </div>
     </label>
     <div id="ckmPanelBackdrop" onclick="closeCkmPanel()"></div>
@@ -2338,10 +2378,11 @@ function switchRRTab(idx){
       <div style="background:#fff;border-radius:5px;padding:6px 8px;font-size:11.5px;line-height:1.8">
         ✔ Metabolic syndrome (abdominal obesity + ↑TG + ↓HDL + ↑BP + ↑fasting glucose — ≥3 criteria)<br>
         ✔ Prediabetes (fasting glucose 100–125 mg/dL or HbA1c 5.7–6.4%)<br>
-        ✔ Severe obesity (BMI ≥35 kg/m²) — especially predominantly abdominal<br>
-        ✔ MASLD / NAFLD (metabolic dysfunction–associated steatotic liver disease — confirmed by ultrasound or FIB-4)<br>
-        ✔ Obstructive sleep apnea (OSA, AHI ≥15, moderate or greater)<br>
-        ✔ Hyperuricemia (including gout history)
+        ✔ Severe obesity (BMI ≥35 kg/m²) — especially predominantly abdominal
+      </div>
+      <div style="font-size:11.5px;color:#5f5e5a;margin-top:5px;line-height:1.7">
+        ※ The risk enhancer in 2026 ACC/AHA Table 13 is the <b>single item "CKM syndrome"</b>. Even with several of the components above, it is <b>counted once</b> (this one checkbox).<br>
+        ※ <b>MASLD · obstructive sleep apnea (OSA) · hyperuricemia</b> are CKM-related comorbid risk states to consider, but they are not independent Table 13 risk enhancers and <b>alone are not grounds for checking this item</b>.
       </div>
       <div style="font-size:11.5px;color:#888780;margin-top:6px">
         ※ 2023 AHA: PREVENT includes CKM components (eGFR, UACR, HbA1c, BMI) — the PREVENT score already partially captures this.<br>
@@ -2469,7 +2510,7 @@ function switchRRTab(idx){
       <span style="display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;flex-shrink:0;margin-top:1px;background:#e24b4a;border-radius:3px">
         <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
-      <span>CKD (eGFR 15–59) <span style="color:#888780;font-size:11.5px">— under age 40: automatically applied as a risk enhancer (based on eGFR input)</span></span>
+      <span>CKD (eGFR &lt;60, non-dialysis) <span style="color:#888780;font-size:11.5px">— under age 40: automatically applied as a risk enhancer (based on eGFR input)</span></span>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-bottom:8px;border-bottom:1px solid #e2e0db">
       <span style="font-size:12.5px;color:#5f5e5a">Risk enhancers selected:
@@ -2616,7 +2657,7 @@ function switchRRTab(idx){
     <div id="absIndList"></div>
     <div class="nb info" style="margin-top:7px">※ The conditions above are determined automatically from your inputs. When met, statin therapy is started regardless of the PREVENT risk score.</div>
     <div class="nb info" style="margin-top:5px">※ For diabetes, intensity differs by risk: high-intensity if PREVENT ≥10%, moderate-intensity if &lt;10%.</div>
-    <div class="nb info" style="margin-top:5px">※ CKD (eGFR 15–59) + age ≥40 is automatically listed above as a risk-independent statin indication / under age 40 it is automatically applied in the risk enhancer section.</div>
+    <div class="nb info" style="margin-top:5px">※ CKD (eGFR &lt;60, non-dialysis) + age ≥40 is automatically listed above as a risk-independent statin indication / under age 40 it is automatically applied in the risk enhancer section.</div>
     </div><!-- /absIndBody -->
   </div>
 
@@ -3211,7 +3252,7 @@ function switchRRTab(idx){
         </table>
       </div>
       <div style="margin-top:6px;font-size:11.5px;color:#888780;line-height:1.7">
-        RRR: per CTT meta-analysis. Moderate intensity ~1.0 mmol/L LDL↓ → RRR 25%; high intensity ~1.5 mmol/L → RRR 35%.<br>
+        RRR: teaching example — approximation from the CTT meta-analysis (moderate intensity ~1.0 mmol/L LDL↓ → RRR 25%; high intensity ~1.5 mmol/L → RRR 35%). <b>2026 ACC/AHA Figure 4 assumes 35% (moderate) and 45% (high intensity)</b>, so the NNTs in this table are larger than in the guideline figure.<br>In the patient-specific results, ① individual NNT = PREVENT 10-year risk × CTT RRR linked to baseline LDL-C and ② the <b>Figure 4 benefit–harm comparison</b> = 35%/45% RRR vs NND (moderate 100, high 33) are shown separately.<br>
         Secondary-prevention baseline risk (ⓘ estimate): based on observed event rates in control groups of RCTs such as PROVE-IT, TNT and LIPID. Not an official guideline risk band (the guideline uses categorical VHR criteria).
       </div>
     </div>
@@ -3221,7 +3262,7 @@ function switchRRTab(idx){
       <div style="position:relative;width:100%;height:260px">
         <canvas id="nntBarChart" role="img" aria-label="NNT bar chart by risk group. Low 267, borderline 100, intermediate 53, high-risk primary 24, high-risk secondary 11, very-high-risk secondary 7">NNT: low 267, borderline 100, intermediate 53, high-risk primary 24, high-risk secondary 11, very-high-risk secondary 7.</canvas>
       </div>
-      <div style="margin-top:5px;font-size:11.5px;color:#888780">Dashed line (NNT=50): below this, the benefit of primary-prevention statin therapy is clinically clear.</div>
+      <div style="margin-top:5px;font-size:11.5px;color:#888780">Dashed line (NNT=50): a conventional reference line only — <b>not a 2026 guideline criterion</b>. The guideline’s primary-prevention benefit–harm balance is the 10-year risk at which NNT-benefit = NND in Figure 4: about 3% (moderate) and 7% (high intensity).</div>
     </div>
 
     <!-- Panel 2: primary-prevention analysis -->
@@ -3230,44 +3271,44 @@ function switchRRTab(idx){
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;background:#e24b4a;color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">✗</span>
           <span style="font-weight:700;font-size:14.5px">Low Risk (&lt;3%)</span>
-          <span class="badge" style="background:#fcebeb;color:#791f1f;border:1px solid #f09595">Not effective</span>
+          <span class="badge" style="background:#fcebeb;color:#791f1f;border:1px solid #f09595">Small absolute benefit</span>
           <span style="margin-left:auto;font-size:13.5px;color:#888780">NNT ≈ 267</span>
         </div>
-        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">Absolute benefit is too small. Focus on lifestyle modification. Statin not recommended.<br>
+        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">Absolute benefit is small. Focus on health-behavior counseling; a statin is generally not indicated — but with LDL-C 160–189 or 30-year ASCVD ≥10% (age 30–59) a moderate-intensity statin is reasonable (COR 2a).<br>
           <span style="color:#185fa5">※ Age 30–59 + 30-yr ASCVD ≥10%: note the long-term cumulative risk — when considering NNT, the prescribing threshold remains 10-year risk; strongly intensify lifestyle modification</span></div>
       </div>
       <div style="border-left:3px solid #e24b4a;border-radius:0 7px 7px 0;background:#fcebeb;padding:8px 11px;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;background:#e24b4a;color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">✗</span>
           <span style="font-weight:700;font-size:14.5px">Borderline Risk (3–5%)</span>
-          <span class="badge" style="background:#fcebeb;color:#791f1f;border:1px solid #f09595">Conditional consideration</span>
+          <span class="badge" style="background:#fcebeb;color:#791f1f;border:1px solid #f09595">Shared decision</span>
           <span style="margin-left:auto;font-size:13.5px;color:#888780">NNT ≈ 100</span>
         </div>
-        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">Not recommended without risk enhancers (RE). Individualized discussion only if multiple REs present.</div>
+        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">Shared decision: if a statin is started, moderate intensity (COR 2a); if the decision is uncertain, CAC assessment (COR 1). Risk enhancers favor starting. At or above the Figure 4 moderate-intensity benefit–harm balance point (~3%).</div>
       </div>
       <div style="border-left:3px solid #ef9f27;border-radius:0 7px 7px 0;background:#fffbf2;padding:8px 11px;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;background:#ef9f27;color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">△</span>
           <span style="font-weight:700;font-size:14.5px">Intermediate Risk (5–10%)</span>
-          <span class="badge" style="background:#faeeda;color:#412402;border:1px solid #fac775">Effective with REs</span>
+          <span class="badge" style="background:#faeeda;color:#412402;border:1px solid #fac775">Statin recommended</span>
           <span style="margin-left:auto;font-size:13.5px;color:#888780">NNT ≈ 53</span>
         </div>
-        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">With RE ≥2 or CAC ≥100, effective NNT ~35–40 → NNT &lt;50 reached. Class IIa.<br>Reassess when multiple factors such as Lp(a)≥50, CAC ≥100, hs-CRP≥2 or premature family history are present.</div>
+        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">Start a moderate-to-high-intensity statin (COR 1); goals LDL-C &lt;100 · non-HDL-C &lt;130 (COR 2a). If the decision is uncertain, CAC assessment (COR 1).<br>With multiple risk enhancers (Lp(a)≥50, hs-CRP≥2, premature family history, etc.) or CAC ≥100, favor high intensity and stricter goals.</div>
       </div>
       <div style="border-left:3px solid #639922;border-radius:0 7px 7px 0;background:#eaf3de;padding:8px 11px;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;background:#639922;color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">✓</span>
           <span style="font-weight:700;font-size:14.5px">High-risk primary prevention (≥10%)</span>
-          <span class="badge" style="background:#eaf3de;color:#27500a;border:1px solid #97c459">Clearly effective</span>
+          <span class="badge" style="background:#eaf3de;color:#27500a;border:1px solid #97c459">High intensity recommended</span>
           <span style="margin-left:auto;font-size:13.5px;color:#888780">NNT ≈ 24</span>
         </div>
-        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">High-intensity statin Class I recommendation. LDL-C target &lt;70 mg/dL. Excellent cost-effectiveness.</div>
+        <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">High-intensity statin recommended (COR 1). Goal LDL-C ≥50% reduction · &lt;70 mg/dL (COR 2a).</div>
       </div>
       <div class="nb info" style="margin-top:4px">
         <b>Supporting RCTs:</b> WOSCOPS (NNT<sub>5yr</sub>≈42) · AFCAPS/TexCAPS (NNT<sub>5yr</sub>≈50) · JUPITER (NNT<sub>5yr</sub>≈25–30, hs-CRP≥2 selected) · 4S/LIPID/HPS secondary prevention (NNT<sub>5yr</sub>≈12–19)
       </div>
       <div style="margin-top:6px;font-size:11.5px;color:#888780;line-height:1.7">
-        ▸ To meet NNT &lt; 50 in primary prevention, 10-year risk ≥ 7–8% or intermediate risk + RE ≥2 is needed.<br>
+        ▸ NNT &lt;50 is a conventional reference value, not a 2026 guideline treatment criterion. The guideline uses PREVENT 10-year risk bands (3 · 5 · 10%) and the Figure 4 benefit–harm balance (about 3% moderate, 7% high intensity).<br>
         ▸ NNT is a population-level statistic and should be weighed together with life expectancy, polypharmacy burden, and patient preference.
       </div>
     </div>
@@ -3610,27 +3651,31 @@ function switchRRTab(idx){
         <!-- Combined NNH -->
         <div style="margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div style="padding:9px 11px;background:#faeeda;border-radius:8px;border:1px solid #fac775">
-            <div style="font-size:11.5px;font-weight:700;color:#854f0b;margin-bottom:3px">Combined NNH — Moderate Intensity (4 yr, RCT-based)</div>
-            <div style="font-size:22px;font-weight:800;color:#854f0b;line-height:1">≈ 21</div>
-            <div style="font-size:11.5px;color:#854f0b;margin-top:2px">Combined ARD ~4.9% (SAMS-dominant)</div>
+            <div style="font-size:11.5px;font-weight:700;color:#854f0b;margin-bottom:3px">Combined NNH — Moderate Intensity (4 yr, blinded-RCT-based)</div>
+            <div style="font-size:22px;font-weight:800;color:#854f0b;line-height:1">≈ 45</div>
+            <div style="font-size:11.5px;color:#854f0b;margin-top:2px">Combined ARD ~2.2% (muscle symptoms ~1.1% + NODM 0.48% + liver/urine test abnormalities)</div>
+            <div style="font-size:11px;color:#888780;margin-top:3px">≈ 21 if observational SAMS estimates (NLA) are included</div>
           </div>
           <div style="padding:9px 11px;background:#fcebeb;border-radius:8px;border:1px solid #f09595">
-            <div style="font-size:11.5px;font-weight:700;color:#a32d2d;margin-bottom:3px">Combined NNH — High Intensity (4 yr, RCT-based)</div>
-            <div style="font-size:22px;font-weight:800;color:#a32d2d;line-height:1">≈ 12</div>
-            <div style="font-size:11.5px;color:#a32d2d;margin-top:2px">Combined ARD ~8.3% (SAMS+NODM-dominant)</div>
+            <div style="font-size:11.5px;font-weight:700;color:#a32d2d;margin-bottom:3px">Combined NNH — High Intensity (4 yr, blinded-RCT-based)</div>
+            <div style="font-size:22px;font-weight:800;color:#a32d2d;line-height:1">≈ 29</div>
+            <div style="font-size:11.5px;color:#a32d2d;margin-top:2px">Combined ARD ~3.5% (NODM 1.72% + muscle symptoms ~1.1% + other)</div>
+            <div style="font-size:11px;color:#888780;margin-top:3px">≈ 12 if observational SAMS estimates (NLA) are included</div>
           </div>
         </div>
 
         <!-- NNH vs NNT -->
         <div style="margin-top:10px;padding:8px 11px;background:#e1f5ee;border-radius:8px;border:1px solid #9fe1cb;font-size:12.5px;color:#085041;line-height:1.75">
           <b>Clinical Balance of NNH vs. NNT (moderate intensity, intermediate risk, 4-yr basis)</b><br>
-          NNT (MACE prevention) ≈ 53 &nbsp;|&nbsp; NNH (combined) ≈ 21 → <b style="color:#a32d2d">NNH &lt; NNT</b> — numerically, adverse effects are more common.<br>
+          NNT (MACE prevention, 10 yr) ≈ 53 &nbsp;|&nbsp; NNH (combined, 4 yr, blinded RCTs) ≈ 45 → <b>the observation periods differ (10 vs 4 years), so the numbers are not compared directly to judge net benefit</b>. For a same-period benefit–harm comparison use Figure 4 (10-year NNT vs 10-year NND). Including observational SAMS estimates gives NNH ≈ 21, making adverse effects look more common, but most of that difference is nocebo.<br>
           <span style="color:#0f6e56">However, most of the NNH reflects <b>mild-to-moderate, tolerable SAMS</b>, and NODM carries a lower complication risk than pre-existing T2DM. Prevented MACE events are serious — death, stroke, myocardial infarction.</span><br>
           <b>In secondary prevention (NNT ~11), NNT ≪ NNH — cardiovascular benefit clearly outweighs adverse-effect risk.</b>
         </div>
 
         <div style="margin-top:8px;font-size:11.5px;color:#888780;line-height:1.7">
-          ※ Combined NNH is the reciprocal of the summed ARD across adverse effects, assuming independence of events.<br>
+          ※ Combined NNH is the reciprocal of the simple sum of ARDs across adverse effects (an estimate). Because several adverse effects can occur in the same patient, the true NNH for "≥1 adverse effect" may be larger.<br>
+          ※ Muscle symptoms: in blinded RCTs (CTT, <i>Lancet</i> 2022) the excess was about 11/1,000 in the first year (RR 1.07), with no significant excess thereafter → reflected as ~1.1% excess over 4 years. The "SAMS ~13–50" in the table above is the NLA observational estimate.<br>
+          ※ The NNH in the results summary (EMR) uses the blinded-RCT-based values (moderate ≈45, high intensity ≈29).<br>
           ※ Of the 10–20% clinical SAMS complaint rate, the true pharmacologic contribution is only ~1–2% (the rest is nocebo). Using observational data would underestimate the combined NNH to ~2–3.<br>
           ※ Pitavastatin and pravastatin: NODM risk not significant or lower (RR 0.77–0.86 vs rosuvastatin/atorvastatin, Singh 2024).
         </div>
@@ -3897,7 +3942,8 @@ function switchRRTab(idx){
       <span style="font-size:11.5px;color:#888780" id="adjNote"></span>
     </div>
     <div id="onTxRiskBox" style="margin-top:9px"></div>
-    <div id="noResultHint" style="font-size:13.5px;color:#185fa5;font-weight:600;margin-top:5px">Results will appear once you fill in the basic information fields.</div>
+    <div id="hiddenInputNotice" style="display:none;margin-top:5px;padding:6px 10px;background:#faeeda;border-left:3px solid #ef9f27;border-radius:6px;font-size:12.5px;color:#854f0b;line-height:1.5"></div>
+    <div id="noResultHint" style="font-size:13.5px;color:#185fa5;font-weight:600;margin-top:5px">Results will appear once you fill in the basic information fields (including eGFR).</div>
     <div style="font-size:12.5px;color:#185fa5;margin-top:3px">30-year risk is shown only for ages 30–59 (per PREVENT 2023)</div>
     <div id="ascvdHxNotice" style="display:none;margin-top:8px;padding:8px 11px;background:#faeeda;border-radius:7px;border-left:3px solid #ef9f27">
       <span style="font-size:12.5px;color:#854f0b">⚠ <b>Prior ASCVD</b> is used not for risk calculation but to <b>switch the treatment-decision pathway</b>. The PREVENT score is a primary-prevention tool and does not apply to this patient; see the <b>Statin Prescribing Recommendation</b> on the right.</span>
@@ -3980,7 +4026,7 @@ function switchRRTab(idx){
       <!-- Note on differences from the prescribing recommendation -->
       <div id="nntNote" style="display:none;margin-top:10px;padding:7px 11px;background:#f8f7f5;border:1px solid #e2e0db;border-radius:7px;font-size:11.5px;color:#5f5e5a;line-height:1.75">
       <span style="font-weight:700;color:#7b5ea7">⚠ The prescribing recommendation and the NNT figure may differ</span><br>
-      This NNT is calculated using only <b>the PREVENT 2023 10-year risk score × CTT RRR</b>, so it may diverge from the prescribing recommendation above.<br>
+      This NNT is calculated using only <b>the PREVENT 2023 10-year risk score × baseline-LDL-linked CTT RRR</b>, so it may diverge from the prescribing recommendation above.<br>
       · <b>LDL-C ≥190 mg/dL</b> — an absolute indication outside the PREVENT range (LDL 70–189); a high-intensity statin is recommended even if PREVENT risk is low, so the NNT may come out high<br>
       · <b>Diabetes, CKD stage 3–4</b> — a factor already in the PREVENT equations, so the NNT is calculated correctly. However, guideline LLT recommendations apply to <b>age 40–75</b>, and because the guideline follows a risk-independent prescribing pathway, the recommended intensity and the NNT may seem to differ in clinical meaning<br>
       · <b>With risk enhancers (RE)</b> — REs are not part of the PREVENT inputs, so any RE-driven increase in recommended intensity is not reflected in the NNT calculation (see the adjusted NNT*)<br>
@@ -4037,6 +4083,27 @@ document.addEventListener('DOMContentLoaded', function(){
   if(chk){ chk.checked = on; }
   toggleCompactMode(on);
 });
+// In Simple mode, warn when hidden detailed inputs are checked/filled and affect the results (calculation is identical in every mode)
+function updateHiddenNotice(){
+  const box=document.getElementById('hiddenInputNotice'); if(!box) return;
+  if(!document.body.classList.contains('mode-simple')){ box.style.display='none'; return; }
+  const hiddenRoots=[...document.querySelectorAll('.detail-only'), ...SIMPLE_HIDDEN.map(id=>document.getElementById(id)).filter(Boolean)];
+  const names=[];
+  hiddenRoots.forEach(root=>{
+    root.querySelectorAll('input[type=checkbox]:checked').forEach(el=>{
+      if(el.dataset.autoChecked==='true') return;               // skip items auto-detected from inputs
+      const lab=(el.closest('label')?.innerText||el.id).replace(/\s+/g,' ').trim().slice(0,28);
+      if(lab && !names.includes(lab)) names.push(lab);
+    });
+    root.querySelectorAll('input[type=number]').forEach(el=>{
+      if(el.value!==''){ const lab=(el.closest('.field')?.innerText||el.closest('label')?.innerText||el.id).replace(/\s+/g,' ').trim().slice(0,20); if(!names.includes(lab)) names.push(lab+' '+el.value); }
+    });
+  });
+  if(names.length){
+    box.innerHTML='⚠ <b>'+names.length+'</b> hidden detailed item(s) are affecting the results in Simple mode: '+names.join(' · ')+' — review or clear them in Detailed mode';
+    box.style.display='block';
+  } else box.style.display='none';
+}
 function setViewMode(mode){
   const simple = mode === 'simple';
   document.body.classList.toggle('mode-simple', simple);
@@ -4062,6 +4129,7 @@ function setViewMode(mode){
       sl.style.background='#fff';   sl.style.color='#1a1a18';
     }
   }
+  updateHiddenNotice();
 }
 // Start in simple mode on page load
 document.addEventListener('DOMContentLoaded', function(){
@@ -4138,7 +4206,7 @@ const PREVENT_COEFS = {
     }
   },
 
-  // HbA1c-only model (AHA official supplemental Table S12.C, S12.H)
+  // HbA1c-only model (AHA official supplemental Table S12.C, S12.H; per the 2026-10-14 correction — in each array [28]=HbA1c×no diabetes, [29]=HbA1c×diabetes)
   hba1c: {
     y10: {
       female: {
@@ -4198,7 +4266,7 @@ const PREVENT_COEFS = {
 
 function preventOdds(z) { return Math.exp(z) / (1 + Math.exp(z)); }
 function preventDot(a,b) { return a.reduce((s, x, i) => s + x*b[i], 0); }
-function preventCholToMmol(x) { return x / 38.67; }
+function preventCholToMmol(x) { return x * 0.02586; } // official AHA PREVENT conversion factor (mg/dL × 0.02586)
 function preventFeatureVector(v, model) {
   const age = (v.age - 55) / 10;
   const age2 = age * age;
@@ -4267,8 +4335,11 @@ function preventFeatureVector(v, model) {
     missingSdi,
     lnUacr,
     missingUacr,
-    hba1cDm,
+    // AHA 2026-10-14 correction (erratum, doi:10.1161/CIR.0000000000001491):
+    // in models with HbA1c (HbA1c-only and Full) the coefficient order is 'no diabetes → diabetes'.
+    // before: hba1cDm, hba1cNoDm (reversed) → fixed: hba1cNoDm, hba1cDm
     hba1cNoDm,
+    hba1cDm,
     missingHba1c,
     1
   ];
@@ -4286,10 +4357,14 @@ function choosePreventModel(v) {
 
 function calculatePreventCoefficients(v) {
   const model = choosePreventModel(v);
-  const x = preventFeatureVector(v, model);
-  const res = {model, y10: {}, y30: {}};
+  // BMI is a required PREVENT-HF variable. The BMI coefficients of the Total CVD and ASCVD equations (BMI<30, BMI≥30, age×BMI≥30)
+  // are 0 in every model, so if BMI is missing Total CVD/ASCVD are calculated as usual and HF is not calculated (null).
+  const bmiMissing = !(v.bmi > 0);
+  const x = preventFeatureVector(bmiMissing ? {...v, bmi: 25} : v, model); // 25 only enters terms whose coefficient is 0
+  const res = {model, bmiMissing, y10: {}, y30: {}};
   for (const time of ["y10", "y30"]) {
     for (const out of PREVENT_OUTCOMES) {
+      if (out === "heart_failure" && bmiMissing) { res[time][out] = null; continue; }
       const c = PREVENT_COEFS[model][time][v.sex][out];
       res[time][out] = preventOdds(preventDot(c, x));
     }
@@ -4309,8 +4384,8 @@ function calcPREVENT_ALL(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,b
     statin: onStatin ? 1 : 0,
     dm: dm ? 1 : 0,
     smoking: smoker ? 1 : 0,
-    egfr: egfr > 0 ? egfr : 90,
-    bmi: bmi > 0 ? bmi : 25,
+    egfr: egfr, // required variable — no default (90) substitution
+    bmi: bmi > 0 ? bmi : null, // no default (25) when blank → HF not calculated
     hba1c: hba1c > 0 ? hba1c : null,
     uacr: uacr > 0 ? uacr : null
   };
@@ -4318,7 +4393,7 @@ function calcPREVENT_ALL(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,b
 }
 function calcPREVENT_HF(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bmi,onStatin){
   const r = calcPREVENT_ALL(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bmi,onStatin);
-  return clamp(r.y10.heart_failure * 100);
+  return r.y10.heart_failure == null ? null : clamp(r.y10.heart_failure * 100);
 }
 function calcPREVENT_30(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bmi,onStatin,outcome){
   const r = calcPREVENT_ALL(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bmi,onStatin);
@@ -4326,8 +4401,31 @@ function calcPREVENT_30(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bm
 }
 
 function clamp(v){return Math.min(100,Math.max(0,v));}
-// Round to the displayed precision before classification so the shown value and risk category agree (e.g. 2.97% → 3.0% → borderline)
-function riskR(v){return Math.round(clamp(v)*10)/10;}
+// Risk categories must be assigned from the unrounded value (2026 guideline cut-offs 3%·5%·10% apply to the actual value).
+// e.g. classifying 2.96% after rounding to 3.0% would wrongly move a low-risk patient to borderline risk.
+// → riskR() only clamps; rounding happens only for display (rf).
+function riskR(v){return clamp(v);}
+// HF risk (0–1 proportion) → %; stays null when not calculated because BMI is missing
+function hfR(p){return p==null?null:riskR(p*100);}
+// HF risk display: 'BMI required' when BMI is missing
+function hfTxt(v){return Number.isFinite(v)?rf(v)+'%':'BMI required';}
+// Display format (one decimal). If rounding would cross a category cut-off (3·5·10%),
+// e.g. 2.96 → "3.0", show the value truncated to two decimals (2.96 → "2.96", 2.996 → "2.99") so it never contradicts the category.
+const RISK_CUTS=[3,5,10];
+function rf(v){
+  if(!Number.isFinite(v)) return '—';
+  const s=v.toFixed(1);
+  for(const t of RISK_CUTS){ if(v<t && parseFloat(s)>=t) return (Math.floor(v*100)/100).toFixed(2); }
+  return s;
+}
+
+// Baseline-LDL-linked RRR (CTT: RR 0.78 per 1 mmol/L LDL-C reduction) — assumes average reduction of 35% (moderate) / 50% (high intensity)
+function statinRRR(baseLdl, high){
+  const b=Number(baseLdl);
+  if(!Number.isFinite(b)||b<=0) return high?35:25;
+  const dMmol=b*(high?0.50:0.35)/38.67;
+  return (1-Math.pow(0.78,dMmol))*100;
+}
 
 /* ── ACC/AHA 2026 Statin Recommendation ── */
 /* 2026 ACC/AHA/Multisociety Dyslipidemia Guideline (Blumenthal RS et al, JACC/Circulation 2026) */
@@ -4336,7 +4434,7 @@ function riskR(v){return Math.round(clamp(v)*10)/10;}
    (hsCRP >3 mg/L is excluded because there is no input field) */
 /* Severe hypercholesterolemia — 2026 ACC/AHA 4.2.4.3 footnote: LDL-C >190, non-HDL-C >220, and/or apoB >140 mg/dL
    (main recommendation and Synopsis state LDL-C ≥190, apoB ≥140 → unified as ≥ including boundary). Uses pre-treatment (baseline) TC, HDL, apoB */
-function sevHC(ldl){
+function sevHCNum(ldl){
   const v=id=>parseFloat(document.getElementById(id)?.value);
   const tc=v('tc'), hdl=v('hdl'), apob=v('apob');
   const nh=(!isNaN(tc)&&!isNaN(hdl))?Math.round(tc-hdl):null;
@@ -4346,7 +4444,16 @@ function sevHC(ldl){
   if(!isNaN(apob)&&apob>=140) r.push(`apoB ${apob}`);
   return r;
 }
-function isEsrd(egfr){ return egfr!=null && egfr>0 && egfr<15; }
+// Confirmed HeFH (clinical or genetic): no PREVENT or other general risk score even if lipids are below the thresholds (LDL ≥190 etc.)
+// (2026 ACC/AHA: do not use standard risk scores in HeFH) → classified to the severe hypercholesterolemia / FH pathway
+function sevHC(ldl){
+  const r=sevHCNum(ldl);
+  if(document.getElementById('heFH')?.checked && !r.length) r.push('Confirmed HeFH');
+  return r;
+}
+// The dialysis pathway (4D · AURORA: trials in hemodialysis patients) applies only when 'maintenance dialysis' is checked.
+// eGFR <15 without dialysis (CKD G5) is treated as non-dialysis CKD (KDIGO: statin recommended in non-dialysis CKD ≥50 y)
+function isEsrd(egfr){ return !!document.getElementById('dialysis')?.checked; }
 // Severe hypercholesterolemia: confirmed HeFH, additional ASCVD risk factors or subclinical atherosclerosis → Recommendation 4 (LDL <70), otherwise Recommendation 3 (LDL <100)
 function sev190Risk(dm){
   const q=id=>document.getElementById(id);
@@ -4358,6 +4465,12 @@ function sev190Risk(dm){
   return {hi:why.length>0, why, heFH};
 }
 function fhTag(){ return document.getElementById('heFH')?.checked ? 'Confirmed HeFH' : 'FH suspected'; }
+// Label for the risk-independent indication: confirmed HeFH without meeting the lipid thresholds is labeled separately
+function sevLabel(ldl){
+  return (!sevHCNum(ldl).length && document.getElementById('heFH')?.checked)
+    ? 'Confirmed HeFH — PREVENT not applied even below the lipid thresholds (LDL-C ≥190 etc.); severe hypercholesterolemia pathway applied'
+    : 'LDL-C ≥190 / non-HDL-C ≥220 / apoB ≥140 mg/dL (severe hypercholesterolemia / '+fhTag()+')';
+}
 function reduceItRF(){
   const q=id=>document.getElementById(id);
   const age=parseFloat(q('age')?.value), hdl=parseFloat(q('hdl')?.value), sbp=parseFloat(q('sbp')?.value),
@@ -4391,7 +4504,7 @@ function accRec(age,risk,ldl,dm,ascvd,vhr,nE,tg,smoker,bpTx,r30,egfr){
   if(ascvd){
     // 2026 ACC/AHA 4.2.6 Recommendations 4–7 (very high risk) / 1–3 (not very high risk), 4.2.8.8 Recommendation 2 (ASCVD + CKD stage 3 or worse)
     if(vhr){
-      const ckdV = egfr>=15 && egfr<60;
+      const ckdV = egfr>0 && egfr<60;
       return{c:'hi',l:'High intensity',ind:'Secondary prevention — very high risk'+(ckdV?' (ASCVD + CKD stage 3 or worse, COR 1)':''),d:['Rosuvastatin 20–40 mg','Atorvastatin 40–80 mg'],
         n:'Start a high-intensity (or maximally tolerated) statin (COR 1). Targets: LDL-C ≥50% reduction, LDL-C &lt;55 mg/dL, non-HDL-C &lt;85 mg/dL, optional apoB &lt;55 mg/dL.'
          +'<br>▸ If target not met, add ezetimibe <b>and/or</b> PCSK9 mAb (COR 1) — PCSK9 mAb may be used alone or combined without ezetimibe first; choose by the reduction needed and patient preference'
@@ -4416,7 +4529,7 @@ function accRec(age,risk,ldl,dm,ascvd,vhr,nE,tg,smoker,bpTx,r30,egfr){
       nt:'info',ldlTgt:70,nhTgt:100,pct:'50',secPath:'asc'};
   }
   const _sev1=sevHC(ldl);
-  if(_sev1.length && !isEsrd(egfr)){   // eGFR<15 (dialysis level): the ESRD branch below takes precedence (new statin initiation in dialysis COR 3: No Benefit)
+  if(_sev1.length && !isEsrd(egfr)){   // maintenance dialysis: the dialysis branch below takes precedence (new statin initiation in dialysis COR 3: No Benefit)
     // 2026 ACC/AHA 4.2.4 Recommendations 3·4: with HeFH (clinical/genetic), additional ASCVD risk factors or coronary calcification, LDL <70 / non-HDL <100, otherwise <100 / <130
     const q=id=>document.getElementById(id);
     const rf190=reduceItRF().filter(x=>!/Retinopathy|Albuminuria/.test(x));
@@ -4434,19 +4547,19 @@ function accRec(age,risk,ldl,dm,ascvd,vhr,nE,tg,smoker,bpTx,r30,egfr){
       ldlTgt: hi190 ? 70 : 100,
       nhTgt: hi190 ? 100 : 130};
   }
-  // ── End-stage kidney disease (CKD stage 5 / dialysis level, eGFR<15) ──
+  // ── Maintenance dialysis (end-stage kidney disease) ──
   // Even with diabetes, the "risk-independent statin" principle is overridden by this evidence: 4D (diabetic dialysis patients), AURORA —
   // statins lowered LDL significantly but did not reduce major cardiovascular events. New initiation not recommended (2026 guideline).
-  if(egfr!=null && egfr>0 && egfr<15){
+  if(isEsrd(egfr)){
     const _sevE=sevHC(ldl);
     const sevPart = _sevE.length ? ' Severe hypercholesterolemia ('+_sevE.join('·')+'), newly starting a statin in dialysis patients is not recommended (COR 3: No Benefit) — continuing if already taking before dialysis is reasonable (COR 2b).' : '';
     const dmPart = dm ? ' Even with diabetes (itself a risk-independent indication), this evidence takes precedence — the 4D study was conducted precisely in diabetic hemodialysis patients.' : '';
-    return{c:'no',l:'Individual consultation needed',ind:'End-stage kidney disease (CKD stage 5 / dialysis level, eGFR<15)',d:[],
-      n:'eGFR '+egfr+' (end-stage kidney disease / dialysis level): the cardiovascular benefit of newly starting a statin is unclear (2026 guideline, 4D and AURORA evidence).'+dmPart+sevPart+' If already on a statin, continuing may be reasonable. Individual consultation with nephrology is needed. Because this evidence did not show that "lowering LDL-C to a specific level gives benefit", there is no established LDL-C target.',
+    return{c:'no',l:'Individual consultation needed',ind:'On maintenance dialysis (end-stage kidney disease)',d:[],
+      n:'eGFR '+egfr+' (on maintenance dialysis): the cardiovascular benefit of newly starting a statin is unclear (2026 guideline, 4D and AURORA evidence).'+dmPart+sevPart+' If already on a statin, continuing may be reasonable. Individual consultation with nephrology is needed. Because this evidence did not show that "lowering LDL-C to a specific level gives benefit", there is no established LDL-C target.',
       nt:'warn',ldlTgt:null,nhTgt:null,noTargetReason:'esrd'};
   }
   // ══ Diabetes (without ASCVD) — 2026 ACC/AHA "Adults With Diabetes and Without ASCVD" algorithm ══
-  // Applies regardless of LDL-C (age 40–75 COR 1). eGFR<15 (dialysis level) is handled above.
+  // Applies regardless of LDL-C (age 40–75 COR 1). Maintenance dialysis is handled above.
   if(dm && age>=20){
     const dmEnhN = document.querySelectorAll('.dmEnh:checked').length;
     const rfL = dmMultiFactors(); const multiRF = rfL.length>=2; // diabetes Recommendation 3 "multiple" = risk factors (Rec 4 footnote) + diabetes-specific factors (Table 17) combined ≥2
@@ -4535,30 +4648,30 @@ function preventClass(primRisk,ldl,ascvd,dm,egfr,age,sex,sbp,bpTx,smoker,hdl,nE,
       : {cat:'Severe hypercholesterolemia',l:100,nh:130,ab:100,c:'#a32d2d',bg:'#fcebeb',
          basis:'LDL-C ≥190 mg/dL without HeFH, additional risk factors or subclinical atherosclerosis: high-intensity statin + LDL-C <100 mg/dL target (4.2.4 Recommendation 3)',row:null};
   }
-  // End-stage renal disease (CKD stage 5 / dialysis level, eGFR<15) — takes precedence even in diabetes (4D/AURORA trials, 2026 guideline)
-  if(egfr!=null && egfr>0 && egfr<15){
-    return{cat:dm?'Diabetes + end-stage renal disease (dialysis level)':'End-stage renal disease (CKD stage 5 / dialysis level)',l:null,nh:null,ab:null,c:'#854f0b',bg:'#faeeda',
-      basis:`eGFR ${egfr} (CKD stage 5 / dialysis level): cardiovascular benefit of newly starting a statin is not established (4D/AURORA trials, 2026 guideline). ${dm?'This takes precedence even with diabetes present. ':''}Continuing is recommended if already on a statin. Individualized consultation with nephrology is needed. No established target, since this evidence base does not show benefit from lowering LDL-C to any specific value (reference) PREVENT-ASCVD ${primRisk.toFixed(1)}%`,row:null};
+  // Maintenance dialysis (end-stage kidney disease) — takes precedence even in diabetes (4D/AURORA trials, 2026 guideline)
+  if(isEsrd(egfr)){
+    return{cat:dm?'Diabetes + maintenance dialysis':'On maintenance dialysis (end-stage kidney disease)',l:null,nh:null,ab:null,c:'#854f0b',bg:'#faeeda',
+      basis:`eGFR ${egfr} (on maintenance dialysis): cardiovascular benefit of newly starting a statin is not established (4D/AURORA trials, 2026 guideline). ${dm?'This takes precedence even with diabetes present. ':''}Continuing is recommended if already on a statin. Individualized consultation with nephrology is needed. No established target, since this evidence base does not show benefit from lowering LDL-C to any specific value (reference) PREVENT-ASCVD ${rf(primRisk)}%`,row:null};
   }
   if(dm && age>=40 && age<=75){
     const _mrf=dmMultiFactors().length>=2;
-    if(primRisk>=10||_mrf) return{cat:primRisk>=10?'Diabetes + PREVENT high risk':'Diabetes + multiple risk factors',l:70,nh:100,ab:70,c:'#a32d2d',bg:'#fcebeb',basis:`Diabetes + ${primRisk>=10?`PREVENT-ASCVD ${primRisk.toFixed(1)}% ≥10%`:'multiple risk factors (≥2)'}: high-intensity statin (COR 2a), LDL-C <70 · non-HDL-C <100 · apoB <70`,row:'pr-high'};
-    return{cat:'Diabetes',l:100,nh:130,ab:90,c:'#854f0b',bg:'#faeeda',basis:`Diabetes age 40–75: moderate-intensity statin (COR 1), LDL-C <100 · non-HDL-C <130 · apoB <90, PREVENT-ASCVD ${primRisk.toFixed(1)}%`,row:primRisk>=5?'pr-inter':primRisk>=3?'pr-border':'pr-low'};
+    if(primRisk>=10||_mrf) return{cat:primRisk>=10?'Diabetes + PREVENT high risk':'Diabetes + multiple risk factors',l:70,nh:100,ab:70,c:'#a32d2d',bg:'#fcebeb',basis:`Diabetes + ${primRisk>=10?`PREVENT-ASCVD ${rf(primRisk)}% ≥10%`:'multiple risk factors (≥2)'}: high-intensity statin (COR 2a), LDL-C <70 · non-HDL-C <100 · apoB <70`,row:'pr-high'};
+    return{cat:'Diabetes',l:100,nh:130,ab:90,c:'#854f0b',bg:'#faeeda',basis:`Diabetes age 40–75: moderate-intensity statin (COR 1), LDL-C <100 · non-HDL-C <130 · apoB <90, PREVENT-ASCVD ${rf(primRisk)}%`,row:primRisk>=5?'pr-inter':primRisk>=3?'pr-border':'pr-low'};
   }
-  if(dm && age>75) return{cat:'Diabetes (>75)',l:100,nh:130,ab:100,c:'#854f0b',bg:'#faeeda',basis:`Diabetes >75: moderate-intensity statin (COR 2b) after benefit-harm discussion, PREVENT-ASCVD ${primRisk.toFixed(1)}%`,row:null};
+  if(dm && age>75) return{cat:'Diabetes (>75)',l:100,nh:130,ab:100,c:'#854f0b',bg:'#faeeda',basis:`Diabetes >75: moderate-intensity statin (COR 2b) after benefit-harm discussion, PREVENT-ASCVD ${rf(primRisk)}%`,row:null};
   if(primRisk<3){
     const r30hiC=(r30!=null&&r30>=10&&age>=30&&age<=59);
     if(r30hiC||ldl>=160) return{cat:'Low risk + statin-consideration condition',l:100,nh:130,ab:100,c:'#185fa5',bg:'#eaf2fb',
-      basis:`PREVENT-ASCVD 10-yr ${primRisk.toFixed(1)}% (<3%)${ldl>=160?' · LDL-C 160–189':''}${r30hiC?` · 30-yr ${r30.toFixed(1)}% ≥10%`:''} — moderate-intensity statin (COR 2a), LDL-C <100 / non-HDL-C <130`,row:'pr-low'};
-    return{cat:'Low risk',l:130,nh:160,ab:100,c:'#3b6d11',bg:'#eaf3de',basis:`PREVENT-ASCVD ${primRisk.toFixed(1)}% <3%`,row:'pr-low'};
+      basis:`PREVENT-ASCVD 10-yr ${rf(primRisk)}% (<3%)${ldl>=160?' · LDL-C 160–189':''}${r30hiC?` · 30-yr ${rf(r30)}% ≥10%`:''} — moderate-intensity statin (COR 2a), LDL-C <100 / non-HDL-C <130`,row:'pr-low'};
+    return{cat:'Low risk',l:130,nh:160,ab:100,c:'#3b6d11',bg:'#eaf3de',basis:`PREVENT-ASCVD ${rf(primRisk)}% <3%`,row:'pr-low'};
   }
-  if(primRisk<5) return{cat:'Borderline risk',l:100,nh:130,ab:100,c:'#3b6d11',bg:'#eaf3de',basis:`PREVENT-ASCVD ${primRisk.toFixed(1)}% 3–<5%. Consider statin if risk enhancers present`,row:'pr-border'};
+  if(primRisk<5) return{cat:'Borderline risk',l:100,nh:130,ab:100,c:'#3b6d11',bg:'#eaf3de',basis:`PREVENT-ASCVD ${rf(primRisk)}% 3–<5%. Consider statin if risk enhancers present`,row:'pr-border'};
   if(primRisk<10){
     // 2026 ACC/AHA: intermediate risk + enhancer default target <100, after CAC reclassification <70
-    if(nE>=2||tg>=175||ldl>=160) return{cat:'Intermediate risk + risk enhancer',l:100,nh:130,ab:100,c:'#854f0b',bg:'#faeeda',basis:`PREVENT-ASCVD ${primRisk.toFixed(1)}% 5–<10% + risk enhancer: moderate- to high-intensity statin, target <100; intensify to <70 if intensified`,row:'pr-inter'};
-    return{cat:'Intermediate risk',l:100,nh:130,ab:100,c:'#854f0b',bg:'#faeeda',basis:`PREVENT-ASCVD ${primRisk.toFixed(1)}% 5–<10%`,row:'pr-inter'};
+    if(nE>=2||tg>=175||ldl>=160) return{cat:'Intermediate risk + risk enhancer',l:100,nh:130,ab:100,c:'#854f0b',bg:'#faeeda',basis:`PREVENT-ASCVD ${rf(primRisk)}% 5–<10% + risk enhancer: moderate- to high-intensity statin, target <100; intensify to <70 if intensified`,row:'pr-inter'};
+    return{cat:'Intermediate risk',l:100,nh:130,ab:100,c:'#854f0b',bg:'#faeeda',basis:`PREVENT-ASCVD ${rf(primRisk)}% 5–<10%`,row:'pr-inter'};
   }
-  return{cat:'High risk',l:70,nh:100,ab:70,c:'#a32d2d',bg:'#fcebeb',basis:`PREVENT-ASCVD ${primRisk.toFixed(1)}% ≥10%`,row:'pr-high'};
+  return{cat:'High risk',l:70,nh:100,ab:70,c:'#a32d2d',bg:'#fcebeb',basis:`PREVENT-ASCVD ${rf(primRisk)}% ≥10%`,row:'pr-high'};
 }
 
 /* ── Stepwise Flow ── */
@@ -4566,7 +4679,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   // ── End-stage renal disease (ESRD/dialysis): no established LDL-C target — stepwise flow does not apply ──
   if(acc.noTargetReason==='esrd'){
     return `<div class="nb warn" style="margin-top:4px">
-      ⚠ For this patient (end-stage renal disease / dialysis level), the cardiovascular benefit of lowering LDL-C to any specific value is not established (4D/AURORA trials), so no established LDL-C target or stepwise treatment flow applies.<br>
+      ⚠ For this patient (on maintenance dialysis), the cardiovascular benefit of lowering LDL-C to any specific value is not established (4D/AURORA trials), so no established LDL-C target or stepwise treatment flow applies.<br>
       <span style="font-size:11.5px;color:#854f0b">Newly starting a statin is not recommended (2026 guideline); if already on one, continuing may be considered. Consult individually with nephrology.</span>
     </div>`;
   }
@@ -4606,7 +4719,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   function rdot(num,clr){return`<div class="sw-dot" style="background:${clr};color:#fff">${num}</div>`;}
   function rbox(num,name,drugs,ldlVal,active,dim,note){
     const cls=dim?'sw-box dim':active?'sw-box active':'sw-box';
-    const rc=ldlVal<=tgt?'#3b6d11':'#a32d2d';
+    const rc=ldlVal<tgt?'#3b6d11':'#a32d2d';
     const dotc=dim?'#d0cec8':active?'#1a1a18':'#888780';
     return `<div class="sw-row">
       <div class="sw-left">${rdot(num,dotc)}<div class="sw-line"></div></div>
@@ -4614,7 +4727,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
         <div class="sw-step">Step ${num}</div>
         <div class="sw-name">${name}</div>
         <div class="sw-drugs">${drugs}</div>
-        <div class="sw-result" style="color:${rc}">Expected LDL: ~${ldlVal} mg/dL ${ldlVal<=tgt?'✓ Target met':('↑ Target '+tgt+' not met')}</div>
+        <div class="sw-result" style="color:${rc}">Expected LDL: ~${ldlVal} mg/dL ${ldlVal<tgt?'✓ Target met':('↑ Target '+tgt+' not met')}</div>
         ${note?`<div class="nb info" style="margin-top:4px;font-size:11.5px">${note}</div>`:''}
       </div>
     </div>`;
@@ -4622,7 +4735,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   function rboxtop(num,name,drugs,ldlVal,active,dim,note=''){
     // last item (no line below)
     const cls=dim?'sw-box dim':active?'sw-box active':'sw-box';
-    const rc=ldlVal<=tgt?'#3b6d11':'#a32d2d';
+    const rc=ldlVal<tgt?'#3b6d11':'#a32d2d';
     const dotc=dim?'#d0cec8':active?'#1a1a18':'#888780';
     return `<div class="sw-row">
       <div class="sw-left">${rdot(num,dotc)}</div>
@@ -4630,7 +4743,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
         <div class="sw-step">Step ${num}</div>
         <div class="sw-name">${name}</div>
         <div class="sw-drugs">${drugs}</div>
-        <div class="sw-result" style="color:${rc}">Expected LDL: ~${ldlVal} mg/dL ${ldlVal<=tgt?'✓ Target met':('↑ Target '+tgt+' not met')}</div>
+        <div class="sw-result" style="color:${rc}">Expected LDL: ~${ldlVal} mg/dL ${ldlVal<tgt?'✓ Target met':('↑ Target '+tgt+' not met')}</div>
         ${note?`<div class="nb info" style="margin-top:4px;font-size:11.5px">${note}</div>`:''}
       </div>
     </div>`;
@@ -4662,13 +4775,13 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   let html=`<div style="font-size:12.5px;color:#888780;margin-bottom:10px">
     <b style="color:#1a1a18">LDL target: &lt;${tgt} mg/dL</b>${acc.pct?` &nbsp;·&nbsp; <b style="color:#1a1a18">Reduction target: ≥${acc.pct}%</b>`:''} &nbsp;·&nbsp; ${onStatin?'current':'Pre-treatment'} LDL: <b>${ldl} mg/dL</b>
     ${onStatin&&baselineLdl!==null?`&nbsp;·&nbsp; Pre-treatment LDL: <b>${baselineLdl} mg/dL</b>`:''}
-    &nbsp;·&nbsp; Additional reduction needed: <b style="color:${ldl>tgt?'#a32d2d':'#3b6d11'}">${Math.max(0,ldl-tgt)} mg/dL</b>
+    &nbsp;·&nbsp; Additional reduction needed: <b style="color:${ldl>=tgt?'#a32d2d':'#3b6d11'}">${Math.max(0,ldl-tgt)} mg/dL</b>
   </div><div class="sw">`;
 
   if(acc.intol){
     // 2026 Figure 18 — statin intolerance: nonstatin therapy is Step 1
     const vEB=Math.round(ldl*0.82*0.80), vP=Math.round(vEB*0.45), vI=Math.round(vEB*0.52);
-    const n1=ldl>tgt, n2=vEB>tgt;
+    const n1=ldl>=tgt, n2=vEB>=tgt;
     const EB='<b>Ezetimibe</b> 10 mg (~18%) · <b>Bempedoic acid</b> 180 mg (~20%) · combination (~38%)';
     if(acc.intol==='asc'){
       html+=rbox(1,'Reduced-dose statin (if tolerated) + bempedoic acid, ezetimibe <span style="font-size:11.5px;font-weight:400;color:#3b6d11">(COR 1)</span>',EB+'<br>Additional reduction expected if a reduced-dose statin can be used',vEB,n1,!n1,'Bempedoic acid, ezetimibe and PCSK9 mAb may be used alone or combined — no fixed order (Recommendation 3).');
@@ -4693,23 +4806,23 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
 
   if(isLifestyle){
     // Low/borderline risk: Step1=lifestyle → Step2=moderate-intensity statin → Step3=ezetimibe → Step4=PCSK9
-    const needStatin=s1ldl>tgt;
+    const needStatin=s1ldl>=tgt;
     const _intolChk=!!document.getElementById('statinIntol')?.checked;
     html+=rbox(2,'Start moderate-intensity statin',
       'Atorvastatin 10–20 mg &nbsp;|&nbsp; Rosuvastatin 5–10 mg<br>~35% LDL reduction (moderate intensity)',
       statinLdlForLifestyle,needStatin,!needStatin,
       'If target not met after lifestyle modification, add a statin. Start after reassessing risk enhancers and shared decision-making with the patient.'+(_intolChk?'<br><span style="color:#6b4fa0;font-weight:600">▸ Statin intolerance: substitute nonstatin therapy such as ezetimibe or bempedoic acid — PREVENT &lt;3% is outside Figure 18, so individualize</span>':''));
-    const needEze=statinLdlForLifestyle>tgt;
+    const needEze=statinLdlForLifestyle>=tgt;
     html+=rbox(3,'Add ezetimibe (statin-based)',
       'Ezetimibe (Zetia®) 10 mg once daily<br>Additional LDL reduction ~15–20% (add-on after statin)',
       afterEze,needEze,!needEze,_intolChk?'<span style="color:#6b4fa0">▸ Statin intolerance: use alone without a statin or combined with bempedoic acid</span>':'');
-    const needPCSK9=afterEze>tgt;
+    const needPCSK9=afterEze>=tgt;
     html+=rboxtop(4,'PCSK9 inhibitor or bempedoic acid',
       `<b>PCSK9 mAb</b> (additional ~55% LDL reduction): evolocumab (Repatha®) / alirocumab (Praluent®)<br><b>Bempedoic acid</b> (additional ~20% LDL reduction${isPrimaryPrev?', equivalent option to PCSK9 mAb':', alternative in statin intolerance'}): 180 mg/day ± ezetimibe combination`,
       afterPCSK9,needPCSK9,!needPCSK9,pcsk9Note);
   } else if(acc.dmPath){
     // Diabetes algorithm: if target not met after statin, ezetimibe or PCSK9 mAb (equivalent options, COR 2b)
-    const needAdd=s1ldl>tgt;
+    const needAdd=s1ldl>=tgt;
     const afterP=Math.round(startLdl*0.45);
     html+=rbox(2,'Add ezetimibe or PCSK9 mAb <span style="font-size:11.5px;font-weight:400;color:#854f0b">(equivalent options, COR 2b)</span>',
       `<b>Ezetimibe</b> 10 mg/day (additional LDL ~15–20% reduction, expected ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab 140 mg Q2W / alirocumab 75–150 mg Q2W (additional LDL ~55% reduction, expected ~${afterP} mg/dL)`,
@@ -4720,44 +4833,44 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     }
   } else if(acc.secPath==='vhr'){
     // 2026 Figure 11 — very high risk: ezetimibe and/or PCSK9 mAb (COR 1) → inclisiran (COR 2a) → bempedoic acid (COR 2a)
-    const need2=s1ldl>tgt;
+    const need2=s1ldl>=tgt;
     const afterPonly=Math.round(startLdl*0.45);
-    const val2 = afterEze<=tgt ? afterEze : afterPCSK9;
+    const val2 = afterEze<tgt ? afterEze : afterPCSK9;
     html+=rbox(2,'Add ezetimibe and/or PCSK9 mAb <span style="font-size:11.5px;font-weight:400;color:#3b6d11">(COR 1)</span>',
       `<b>Ezetimibe</b> 10 mg/day (additional LDL ~15–20% reduction, expected ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab 140 mg Q2W / 420 mg QM · alirocumab 75–150 mg Q2W (additional LDL ~55% reduction, alone expected ~${afterPonly} mg/dL)<br><b>combination</b> expected ~${afterPCSK9} mg/dL`,
       val2,need2,!need2,
       'PCSK9 mAb may be used alone or combined without ezetimibe first — choose by the reduction needed and patient preference.');
-    const need3=afterEze>tgt;
+    const need3=afterEze>=tgt;
     html+=rbox(3,'Inclisiran (Leqvio®) <span style="font-size:11.5px;font-weight:400;color:#854f0b">(COR 2a)</span>',
       '284 mg SC: initial → after 3 months → then every 6 months (LDL ~48% reduction)<br><span style="font-size:11.5px;color:#854f0b">PCSK9 mAb <b>is not tolerated or unavailable</b>, or <b>less frequent dosing is strongly preferred</b>. CV outcome trials ongoing — second-choice PCSK9 inhibitor.</span>',
       afterIncl,need3,!need3,'');
     const val4=Math.round(val2*0.80);
-    const need4=val2>tgt;
+    const need4=val2>=tgt;
     html+=rboxtop(4,'Add bempedoic acid <span style="font-size:11.5px;font-weight:400;color:#854f0b">(COR 2a)</span>',
       '180 mg/day (± ezetimibe combination) — additional LDL ~20% reduction<br><span style="font-size:11.5px;color:#854f0b">Can be combined with ezetimibe and PCSK9 mAb when the target is not met on a maximally tolerated statin (not limited to statin intolerance)</span>',
       val4,need4,!need4,'');
   } else if(acc.secPath==='asc'){
     // 2026 Figure 12 — non-VHR ASCVD: choose ezetimibe, PCSK9 mAb or bempedoic acid (COR 2a)
-    const need2=s1ldl>tgt;
-    const val2 = afterEze<=tgt ? afterEze : afterPCSK9;
+    const need2=s1ldl>=tgt;
+    const val2 = afterEze<tgt ? afterEze : afterPCSK9;
     html+=rbox(2,'add ezetimibe, PCSK9 mAb or bempedoic acid <span style="font-size:11.5px;font-weight:400;color:#854f0b">(optional, COR 2a)</span>',
       `<b>Ezetimibe</b> 10 mg/day (additional ~15–20%, expected ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab / alirocumab (additional ~55%, with ezetimibe expected ~${afterPCSK9} mg/dL)<br><b>Bempedoic acid</b> 180 mg/day (additional ~20%, expected ~${Math.round(startLdl*0.80)} mg/dL)`,
       val2,need2,!need2,
       'If LDL-C &lt;70 / non-HDL-C &lt;100 is not reached on a maximally tolerated statin, choose by the reduction needed and patient preference. Per clinical judgment, &lt;55 / &lt;85 targets are also reasonable (COR 2a).');
   } else {
     // Moderate/high-intensity statin is Step 1 (or already on a statin)
-    const needEze=s1ldl>tgt;
+    const needEze=s1ldl>=tgt;
     html+=rbox(2,'Add ezetimibe (statin-based)',
       'Ezetimibe (Zetia®) 10 mg once daily<br>Additional LDL reduction ~15–20%',
       afterEze,needEze,!needEze,'');
-    const needPCSK9=afterEze>tgt;
+    const needPCSK9=afterEze>=tgt;
     // Inclisiran: show Step 4 for ASCVD, VHR, or FH (LDL≥190) cases
     const showInclisiran = ascvd || vhr || isFH;
     html+=rbox(3,'PCSK9 inhibitor or bempedoic acid',
       `<b>PCSK9 mAb</b> (additional ~55% LDL reduction): evolocumab (Repatha®) 140 mg SC Q2W / 420 mg QM &nbsp;|&nbsp; alirocumab (Praluent®) 75–150 mg SC Q2W<br><b>Bempedoic acid</b> (additional ~20% LDL reduction${isPrimaryPrev?', equivalent option to PCSK9 mAb':', alternative in statin intolerance'}): 180 mg/day ± ezetimibe combination`,
       afterPCSK9,needPCSK9,!needPCSK9,pcsk9Note);
     if(showInclisiran){
-      const needIncl=afterEze>tgt;
+      const needIncl=afterEze>=tgt;
       html+=rboxtop(4,'Inclisiran (Leqvio®) — an siRNA PCSK9 inhibitor <span style="font-size:11.5px;font-weight:400;color:#a32d2d">※ CV outcome evidence not yet established</span>',
         '284 mg SC: initial → after 3 months → then every 6 months<br>LDL reduction ~48% (on statin background); twice-yearly dosing gives good adherence<br><span style="font-size:11.5px;color:#a32d2d;font-weight:600">⚠ 2026 ACC/AHA Class 2a: LDL lowering is proven, but evidence for reducing cardiovascular events (hard outcomes) is still in trials — not recommended on par with PCSK9 mAb. Consider selectively if PCSK9 mAb cannot be used or by preference.</span>',
         afterIncl,needIncl,!needIncl,'');
@@ -4791,7 +4904,8 @@ function colorBar(bar,v){
 }
 function statusCell(val,tgt){
   if(val===null||tgt===null) return '';
-  return val<=tgt?`<span class="met">Met ✓</span>`:`<span class="unmet">+${Math.round(val-tgt)}</span>`;
+  // Targets are defined as 'below' (<) — a value equal to the target is not met (boundary)
+  return val<tgt?`<span class="met">Met ✓</span>`:(val===tgt?`<span class="unmet">At boundary (must be below)</span>`:`<span class="unmet">+${Math.round(val-tgt)}</span>`);
 }
 function statusHdlCell(val,sex){
   if(val===null||!Number.isFinite(Number(val))) return '';
@@ -4802,7 +4916,7 @@ function statusHdlCell(val,sex){
 }
 
 /* ── MAIN UPDATE ── */
-function fmtRisk(v){ return Number.isFinite(v)?v.toFixed(1)+'%':'—'; }
+function fmtRisk(v){ return Number.isFinite(v)?rf(v)+'%':'—'; }
 function riskColor(v){
   if(!Number.isFinite(v)) return '#d0cec8';
   return v<3?'#639922':v<5?'#97c459':v<10?'#ef9f27':'#e24b4a';
@@ -4849,11 +4963,16 @@ function statinSentence(acc, stSent){
   return `${acc.l} statin therapy is ${recommendationVerb(acc)}`;
 }
 function addonSentence(currentLdl, target, acc, onStatin){
+  if(onStatin && (currentLdl==null || !Number.isFinite(Number(currentLdl)))) return 'measure on-treatment LDL-C to check target attainment before deciding on intensification';
   if(target===null || !Number.isFinite(Number(target))) return 'the LDL-C target is set based on individual clinical circumstances';
-  if(Number(currentLdl)<=Number(target)){
+  if(Number(currentLdl)<Number(target)){
     return onStatin
       ? 'the LDL-C target is met; continuing current therapy with periodic follow-up is recommended'
-      : 'confirmed within the target LDL-C range; continuing lifestyle modification with periodic follow-up is recommended';
+      : (acc && (acc.c==='hi'||acc.c==='mo') && !acc.dmPath && !acc.secPath
+          ? (acc.cacPath
+              ? 'pre-treatment LDL-C is already below target, but the indication rests on the CAC findings — share the expected absolute benefit with the patient and decide on starting by shared decision-making, while maintaining lifestyle modification'
+              : 'pre-treatment LDL-C is already below target, so the expected absolute benefit of a statin is small — check risk enhancers (Lp(a), family history, reproductive risk factors, etc.) and reclassify with CAC (CPR), then decide on starting by shared decision-making, while maintaining lifestyle modification')
+          : 'confirmed within the target LDL-C range; continuing lifestyle modification with periodic follow-up is recommended');
   }
   if(acc && acc.intol){
     const m={asc:'reach the target with a reduced-dose statin (if tolerated) plus bempedoic acid, ezetimibe or PCSK9 mAb alone or combined (COR 1); if not met and PCSK9 mAb is not tolerated, unavailable or less frequent dosing is preferred, inclisiran (COR 2a)',
@@ -4878,18 +4997,41 @@ function addonSentence(currentLdl, target, acc, onStatin){
 /* ── Hypertriglyceridemia management (2026 ACC/AHA Figures 14–17, hypertriglyceridemia Recommendations 1–7) ──
    Premise: LDL-C uses the directly measured value (Friedewald not used) */
 function htgInfo(o){
-  const {tg, fasting, persist, fcs, ascvd, dm, age, ldl, nonHdl, onStatin, bpTx, smoker, egfr, uacr, nE, prevAscvd}=o;
+  const {tg, fasting, persist, fcs, ascvd, dm, age, ldl, nonHdl, onStatin, bpTx, smoker, egfr, uacr, nE, prevAscvd, sev, maxTol, tgUnk}=o;
   const thr = fasting ? 150 : 175;
   if(!(tg>=thr)) return {html:'',emr:''};
   const fs = fasting ? 'fasting' : 'non-fasting';
   const li = s=>`<div style="margin:2px 0">${s}</div>`;
   const cor = (c)=>`<span style="font-size:11px;font-weight:700;color:${c==='1'?'#3b6d11':c==='2a'?'#b8860b':'#c46a1a'}">(COR ${c})</span>`;
   let group='', steps=[], emr='';
+  // IPE (Recommendation 4) and high-TG recommendations assume a 'maximally tolerated statin' — distinct from merely taking a statin
+  const optimizeFirst = (lab)=>`④ ${lab}, but <b>maximally tolerated dose not confirmed</b> → optimize the statin dose first ${cor('1')}. If fasting TG 150–499 persists on the maximally tolerated dose, consider <b>IPE</b> ${cor('2b')}`;
+  // PREVENT does not apply to ASCVD, severe hypercholesterolemia (LDL ≥190 etc.) or HeFH → point to that pathway's goals
+  const prevStep = ()=> ascvd
+      ? `③ Clinical ASCVD — PREVENT not applied: use the secondary-prevention LDL-C and non-HDL-C goals ${cor('1')}`
+      : sev
+        ? `③ ${sev} — PREVENT not applied: use the severe hypercholesterolemia / FH pathway LDL-C and non-HDL-C goals ${cor('1')}`
+        : `③ Estimate PREVENT-ASCVD 10-year risk${prevAscvd!=null?` (currently ${rf(prevAscvd)}%)`:''} ${cor('1')}`;
   const common = li(`① Identify and manage secondary causes (uncontrolled diabetes, hypothyroidism, nephrotic syndrome/CKD, excess alcohol, drugs etc.) ${cor('1')}`)
                + li(`② Diet (reduce added sugar, alcohol, saturated fat), physical activity, 5–10% weight loss ${cor('1')}`)
                + li(`※ At TG ≥150 mg/dL, use <b>non-HDL-C or apoB</b> as the primary marker rather than LDL-C ${cor('2a')}`);
   const persistNote = persist ? '' : li(`<span style="color:#854f0b">▸ "Persistent fasting hypertriglyceridemia" needs to be confirmed${fasting?'':' — <b>fasting recheck</b>'} (after correcting secondary causes, 4–12 weeks of lifestyle changes and a stable maximally tolerated statin). If not present, monitor adherence and response ${cor('1')}</span>`);
-  const lipidOk = (ldl<100 && nonHdl!=null && nonHdl<130);
+  // On a statin but no on-treatment TG: the pre-treatment TG is used only as history, not as the current TG → add-on drugs are decided after a recheck
+  if(tgUnk){
+    const sv = tg>=1000 ? 'severe (≥1000)' : tg>=500 ? 'severe (≥500)' : 'mild–moderate (150–499)';
+    const st = [li(`③ <b>Recheck fasting TG on treatment</b> — current control cannot be assessed (the pre-treatment TG is not taken as the current value)`),
+                li(`④ Decide from the recheck: if TG ≥500 persists, add a fibrate or prescription omega-3 ${cor('2a')}${(ascvd||dm)?` · if TG 150–499 persists and the LDL-C goal is reached on a maximally tolerated statin, IPE ${cor('2b')}`:''}`)];
+    if(tg>=500) st.unshift(li(`<span style="color:#a32d2d">▸ Pre-treatment TG ${tg} mg/dL — history of severe hypertriglyceridemia: consider pancreatitis risk${tg>=1000?'; do not delay — prioritize TG lowering and consider FCS screening':''}</span>`));
+    const html=`<div style="margin-top:8px;padding:10px 12px;background:#fbf7ee;border-radius:8px;border-left:4px solid #c9962b">
+    <div style="font-size:12.5px;font-weight:700;color:#854f0b;margin-bottom:4px">▲ Hypertriglyceridemia management — on-treatment TG not measured</div>
+    <div style="font-size:12.5px;color:#1a1a18;line-height:1.55">Pre-treatment TG ${tg} mg/dL (${fs}${persist?', persistent':''}) · on-treatment TG not measured${common}${st.join('')}</div>
+  </div>`;
+    const emr=`History of ${sv} hypertriglyceridemia with pre-treatment TG ${tg} mg/dL. On-treatment TG not measured, so current control cannot be assessed. Recheck fasting TG and confirm persistence before deciding on adding ${tg>=500?'a fibrate or prescription omega-3':'TG-directed therapy (e.g. IPE)'}`;
+    return {html, emr};
+  }
+  const ldlKnown = ldl!=null && Number.isFinite(ldl);
+  const lipidOk = (ldlKnown && ldl<100 && nonHdl!=null && nonHdl<130);
+  const unkStep = `④ On-treatment LDL-C / non-HDL-C not measured — measure and confirm LDL-C &lt;100 · non-HDL-C &lt;130 before deciding on <b>IPE</b> ${cor('2b')}`;
   if(fcs && tg>=1000){
     group='FCS + fasting TG ≥1000 (Figure 17)';
     steps.push(li(`③ <b>Refer to a lipid specialist</b> ${cor('1')}`));
@@ -4901,18 +5043,22 @@ function htgInfo(o){
   } else if(tg>=500){
     group='TG ≥500 mg/dL (Figure 17)';
     steps.push(persistNote);
-    steps.push(li(`③ Estimate PREVENT-ASCVD 10-year risk${prevAscvd!=null?` (currently ${prevAscvd.toFixed(1)}%)`:''} ${cor('1')}`));
+    steps.push(li(prevStep()));
     steps.push(li(`④ Benefit-harm discussion; lifestyle and <b>maximize LLT including statins</b> to reach LDL-C and non-HDL-C targets ${cor('1')} · optional apoB target ${cor('2a')}`));
-    steps.push(li(`⑤ <b>Fibrate or prescription omega-3 fatty acid</b> addition — lowers TG and pancreatitis risk ${cor('2a')}`));
+    steps.push(li(persist
+      ? `⑤ Persistent TG ≥500: add a <b>fibrate or prescription omega-3 fatty acid</b> — lowers TG and pancreatitis risk ${cor('2a')}`
+      : `⑤ If <b>TG ≥500 persists</b> after a fasting recheck, correction of secondary causes and diet, consider adding a fibrate or prescription omega-3 fatty acid — lowers TG and pancreatitis risk ${cor('2a')}${tg>=1000?' (for TG ≥1000 do not wait for the recheck — prioritize TG lowering as below)':''}`));
     if(tg>=1000) steps.push(li(`<span style="color:#a32d2d">▸ TG ≥1000: risk of acute pancreatitis is especially high — prioritize TG lowering. <b>FCS screening</b> consider (if FCS confirmed: lipid specialist referral, olezarsen pathway)</span>`));
     steps.push(li(`▸ Selective interventions: registered dietitian referral · FCS screening · lipid specialist referral`));
     if(fcs) steps.push(li(`<span style="color:#854f0b">▸ FCS checked — the FCS-specific pathway applies at fasting TG ≥1000</span>`));
-    emr=`Hypertriglyceridemia (TG ${tg} mg/dL, ${fs}, ≥500): correct secondary causes and lifestyle, maximize LLT including statins, then consider adding fibrate/prescription omega-3 (COR 2a)${tg>=1000?', prioritize pancreatitis prevention and consider FCS screening':''}`;
+    emr=`Hypertriglyceridemia (TG ${tg} mg/dL, ${fs}, ≥500): correct secondary causes and lifestyle, maximize LLT including statins${persist?'':', confirm persistence with a fasting recheck'}, then consider adding fibrate/prescription omega-3 (COR 2a)${tg>=1000?', prioritize pancreatitis prevention and consider FCS screening':''}`;
   } else if(ascvd){
     group='ASCVD + hypertriglyceridemia (Figure 15)';
     steps.push(li(`③ Maximize statin and other LDL-C-lowering therapy — high-TG Recommendation 2: intensify if LDL-C ≥55 or non-HDL-C ≥85 on a maximally tolerated statin (targets &lt;55 / &lt;85) ${cor('1')}`));
     if(!persist){ steps.push(persistNote); emr=`Hypertriglyceridemia (TG ${tg} mg/dL, ${fs}) + ASCVD: correct secondary causes and lifestyle, maximize LDL-C lowering, then reassess for persistent fasting TG 150–499`; }
     else if(!onStatin){ steps.push(li(`④ Reassess after maximally tolerated statin — once LDL-C &lt;100 · non-HDL-C &lt;130 is reached, <b>IPE</b> consider ${cor('2b')}`)); emr=`Hypertriglyceridemia (TG ${tg} mg/dL) + ASCVD: after maximally tolerated statin, LDL-C <100·non-HDL-C <130 reached → consider IPE (COR 2b)`; }
+    else if(onStatin && !ldlKnown){ steps.push(li(unkStep)); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + ASCVD: measure on-treatment LDL-C before deciding on IPE`; }
+    else if(lipidOk && !maxTol){ steps.push(li(optimizeFirst('LDL-C &lt;100 · non-HDL-C &lt;130 reached'))); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + ASCVD, LDL-C <100·non-HDL-C <130: confirm maximally tolerated dose / optimize statin, then consider IPE (COR 2b)`; }
     else if(lipidOk){ steps.push(li(`④ LDL-C &lt;100 · non-HDL-C &lt;130 on maximally tolerated statin → <b>add icosapent ethyl 2 g bid</b> ${cor('2b')}`)); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + ASCVD, on maximally tolerated statin LDL-C <100·non-HDL-C <130: consider adding icosapent ethyl (COR 2b)`; }
     else { steps.push(li(`④ LDL-C &lt;100 · non-HDL-C &lt;130 not reached → <b>intensify LDL-C lowering</b> ${cor('1')} (review IPE after reaching targets)`)); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + ASCVD, LDL-C/non-HDL-C not at target: intensify LDL-C lowering (COR 1), then review IPE`; }
   } else if(dm && age>40){
@@ -4921,15 +5067,19 @@ function htgInfo(o){
     steps.push(li(`③ Maximize LLT including statins — reach LDL-C and non-HDL-C targets ${cor('1')} · optimize glycemic control`));
     if(age<50||rf.length===0){ steps.push(li(`▸ Not an IPE candidate — Recommendation 4 requires age ≥50 + ≥1 ASCVD risk factor (currently age ${age}, risk factors ${rf.length?rf.join('·'):'None'})`)); emr=`Hypertriglyceridemia (TG ${tg} mg/dL, ${fs}) + diabetes: secondary causes, lifestyle and glycemic control, maximize LLT (IPE criteria not met)`; }
     else if(!persist){ steps.push(persistNote); emr=`Hypertriglyceridemia (TG ${tg} mg/dL, ${fs}) + diabetes: secondary causes, lifestyle and glycemic control, maximize LLT, then reassess for persistent fasting TG 150–499`; }
+    else if(onStatin && !ldlKnown){ steps.push(li(unkStep)); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + diabetes: measure on-treatment LDL-C before deciding on IPE`; }
+    else if(onStatin && ldl<100 && !maxTol){ steps.push(li(optimizeFirst('Age ≥50 + risk factors ('+rf.join('·')+'), LDL-C &lt;100'))); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + diabetes (≥50), LDL-C <100: confirm maximally tolerated dose / optimize statin, then consider IPE (COR 2b)`; }
     else if(onStatin && ldl<100){ steps.push(li(`④ Age ≥50 + risk factors (${rf.join('·')}), on maximally tolerated statin LDL-C &lt;100 → <b>add icosapent ethyl 2 g bid</b> ${cor('2b')}`)); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + diabetes (≥50, ${rf.join('·')}), LDL-C <100: consider adding icosapent ethyl (COR 2b)`; }
     else { steps.push(li(`④ ${onStatin?'LDL-C &lt;100 not reached → intensify LDL-C lowering':'once LDL-C &lt;100 is reached after maximally tolerated statin'} ${onStatin?cor('1'):''} — then consider IPE ${cor('2b')}`)); emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL) + diabetes: after LDL-C <100 is reached, consider IPE (COR 2b)`; }
   } else {
     group='Hypertriglyceridemia without ASCVD or diabetes (Figure 16)';
     if(!persist){ steps.push(persistNote); emr=`Hypertriglyceridemia (TG ${tg} mg/dL, ${fs}): after correcting secondary causes and lifestyle, reassess for persistent fasting TG 150–499`; }
     else {
-      steps.push(li(`③ Estimate PREVENT-ASCVD 10-year risk${prevAscvd!=null?` (currently ${prevAscvd.toFixed(1)}%)`:''} ${cor('1')}`));
+      steps.push(li(prevStep()));
       steps.push(li(`④ Benefit-harm discussion; reach LDL-C and non-HDL-C targets by maximizing lifestyle and LLT including statins ${cor('1')} · optional apoB target ${cor('2a')}`));
-      emr=`Persistent hypertriglyceridemia (TG ${tg} mg/dL), no ASCVD or diabetes: PREVENT-based benefit-harm discussion and maximized LLT (COR 1), optional apoB target (COR 2a)`;
+      emr = sev
+        ? `Persistent hypertriglyceridemia (TG ${tg} mg/dL) + ${sev}: PREVENT not applied — maximize LLT to the severe hypercholesterolemia / FH pathway goals (COR 1)`
+        : `Persistent hypertriglyceridemia (TG ${tg} mg/dL), no ASCVD or diabetes: PREVENT-based benefit-harm discussion and maximized LLT (COR 1), optional apoB target (COR 2a)`;
     }
   }
   if(persist && tg<500 && !(fcs&&tg>=1000)) steps.push(li(`▸ Selective interventions: registered dietitian referral · TG-directed add-on drugs · FCS screening · lipid specialist referral`));
@@ -4946,8 +5096,9 @@ function dmEnhCheckedLabels(){
   }).filter(Boolean);
 }
 function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt, acc, onStatin, currentTg, absInds, anyAbs, carotidOverride, activeEnhLabels, ckdActive, egfr, ascvd, vhr}){
+  const dm = !!document.getElementById('dm')?.checked;
   const riskLabel = preventCat && preventCat.cat ? preventCat.cat : riskBandText(prevAscvd);
-  const txState = onStatin ? `current LDL-C is ${currentLdl} mg/dL, and ` : '';
+  const txState = onStatin ? (currentLdl!=null ? `current LDL-C is ${currentLdl} mg/dL, and ` : 'on-treatment LDL-C has not been measured (target attainment pending), and ') : '';
   const addonText = addonSentence(currentLdl, dispLdlTgt, acc, onStatin);
   // If on a statin, switch from 'consider/recommend' instead of 'continue' or 'titrate' wording
   // rec: 'High intensity' | 'Moderate intensity' | 'Moderate to high intensity', verb: 'considered' | 'Recommendation'
@@ -4956,7 +5107,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     if(!onStatin) return `${rec} statin therapy is ${verb}`;
     const rank={'low-intensity':1,'moderate-intensity':2,'high-intensity':3};
     const need = rec==='high-intensity'?3:2;               // moderate-to-high is satisfied by moderate intensity or more
-    const atGoal = Number.isFinite(Number(dispLdlTgt)) && Number(currentLdl)<=Number(dispLdlTgt);
+    const atGoal = currentLdl!=null && Number.isFinite(Number(dispLdlTgt)) && Number(currentLdl)<Number(dispLdlTgt);
     if(curInt && rank[curInt]<need){
       return atGoal
         ? `the recommended intensity is ${rec}, but the LDL-C target is met, so the current ${curInt} statin therapy is continued`
@@ -4972,31 +5123,40 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
   const tgLine = window.__htgEmr || '';
 
   // ── NNT/NNH reference note calculation (1 bullet line) ──
-  // NNT: PREVENT baseline risk (primary) or assumed secondary-prevention risk × statin RRR (moderate 25% / high 35%) (same logic as updateNNT, no adjustment factor)
-  // NNH: CTT Collaboration Lancet 2026 pooled NNH (4-year, RCT-based) — moderate-intensity ≈21 / high-intensity ≈12
+  // NNT: primary prevention = PREVENT risk × baseline-LDL-linked RRR (statinRRR); secondary prevention = assumed risk × RRR 35% (same logic as updateNNT)
+  // NNH: blinded-RCT-based combined NNH (4 years) — moderate ≈45 / high intensity ≈29 (muscle symptoms reflect only the CTT 2022 first-year excess ~1.1%)
   let nntLine = '';
   {
     let riskPct, rrrPct, highIntensity;
-    if(ascvd){
+    const _dial = isEsrd(egfr);
+    const _na = _dial || (!ascvd && (age<30 || age>=80 || sevHC(ldl).length>0));
+    if(_dial){
+      riskPct = 0;
+      nntLine = 'Reference: individual NNT not calculated — maintenance dialysis (no cardiovascular benefit of statins shown in dialysis trials)';
+    } else if(_na){
+      riskPct = 0;
+      nntLine = 'Reference: individual NNT not calculated — ' + ((age<30||age>=80) ? 'outside the PREVENT age range (30–79)' : 'PREVENT does not apply to severe hypercholesterolemia / FH');
+    } else if(ascvd){
       riskPct = vhr ? 40 : 25;
       rrrPct = 35;
       highIntensity = true;
     } else {
       riskPct = prevAscvd || 0;
       highIntensity = acc && acc.c==='hi';
-      rrrPct = highIntensity ? 35 : 25;
+      rrrPct = statinRRR(ldl, highIntensity);
     }
     if(riskPct > 0){
       const arr = (riskPct/100) * (rrrPct/100);
       const nntVal = Math.round(1/arr);
-      const nnhVal = highIntensity ? 12 : 21;
-      nntLine = `Reference: NNT ≈ ${nntVal}, NNH ≈ ${nnhVal} (${highIntensity?'high-intensity':'moderate-intensity'} statin, 10-year/4-year estimates)`;
+      // Existing diabetes: remove the new-onset diabetes (NODM) ARD from the combined NNH — moderate 2.2−0.48=1.72% → ≈58, high 3.5−1.72=1.78% → ≈56
+      const nnhVal = dm ? (highIntensity ? 56 : 58) : (highIntensity ? 29 : 45);
+      nntLine = `Reference: NNT ≈ ${nntVal}${ascvd?'':` (RRR ${rrrPct.toFixed(0)}% linked to baseline LDL ${ldl} mg/dL)`}, NNH ≈ ${nnhVal} (RCT-based combined estimate, sum of adverse-effect ARDs including pharmacological muscle symptoms${dm?'; new-onset diabetes excluded because diabetes is already present':''}) (${highIntensity?'high-intensity':'moderate-intensity'} statin, NNT 10-year / NNH 4-year estimates — periods differ, so not compared directly${ascvd?'; secondary-prevention NNT assumes RCT control-arm event rates':''})`;
     }
   }
   // Statin intolerance: dedicated summary
   if(acc && acc.intol){
     return bl([
-      Number.isFinite(prevAscvd) && !ascvd ? `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%` : (ascvd ? 'Secondary prevention (prior ASCVD)' : ''),
+      Number.isFinite(prevAscvd) && !ascvd ? `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%` : (ascvd ? 'Secondary prevention (prior ASCVD)' : ''),
       `Statin intolerance (muscle symptoms on 2 or more statins, one at the lowest approved dose): ${acc.ind}`,
       `Pre-treatment LDL-C is ${ldl} mg/dL, ${onStatin&&currentLdl!=null&&currentLdl!==ldl?`currently ${currentLdl} mg/dL, `:''}LDL-C target is <${dispLdlTgt} mg/dL`,
       addonText,
@@ -5017,7 +5177,9 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
   // PREVENT risk sentence — empty string if out of range
   const preventLine = ageOutOfRange
     ? ageRangeNote
-    : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}% (${riskLabel})`;
+    : (sevHC(ldl).length
+        ? `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}% (reference only — PREVENT does not apply to severe hypercholesterolemia / FH)`
+        : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}% (${riskLabel})`);
 
   // CKD statin caution note (1 bullet line, only when a statin is recommended)
   const ckdLine = (ckdActive && acc.c!=='lo' && acc.c!=='no')
@@ -5026,7 +5188,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
 
   // ── [Special case 0] End-stage renal disease (ESRD/dialysis): no established target itself ──
   if(acc.noTargetReason==='esrd'){
-    const stTxt = onStatin ? `Currently on a statin, with on-treatment LDL-C of ${currentLdl} mg/dL` : `Pre-treatment LDL-C is ${ldl} mg/dL`;
+    const stTxt = onStatin ? (currentLdl!=null ? `Currently on a statin, with on-treatment LDL-C of ${currentLdl} mg/dL` : 'Currently on a statin; on-treatment LDL-C not measured') : `Pre-treatment LDL-C is ${ldl} mg/dL`;
     return bl([
       `End-stage renal disease (CKD stage 5 / dialysis level, eGFR ${egfr}) — cardiovascular benefit of newly starting a statin is not established (4D/AURORA trials, 2026 guideline)`,
       `No established LDL-C target, since benefit from lowering LDL-C to any specific value is not established`,
@@ -5039,11 +5201,11 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
   // ── [Special case 1] LDL < 70: already low — evaluate for secondary causes ──
   if(acc.ldlTgt === null){
     const ldlLowNote = onStatin
-      ? `Currently on a statin, with on-treatment LDL-C of ${currentLdl} mg/dL, already at a low level`
+      ? (currentLdl!=null ? `Currently on a statin, with on-treatment LDL-C of ${currentLdl} mg/dL, already at a low level` : `Currently on a statin, with pre-treatment LDL-C of ${ldl} mg/dL already at a low level (on-treatment LDL-C not measured)`)
       : `Pre-treatment LDL-C is ${ldl} mg/dL, already at a low level — does not meet current statin therapy indications`;
     const riskPrefix = ageOutOfRange
       ? ageRangeNote
-      : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to ${riskLabel}`;
+      : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to ${riskLabel}`;
     return bl([
       riskPrefix,
       ldlLowNote,
@@ -5057,7 +5219,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
   if(acc.cac0Carotid && !anyAbs){
     const riskPrefixCc = ageOutOfRange
       ? ageRangeNote
-      : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to ${riskLabel}`;
+      : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to ${riskLabel}`;
     const famHxCc = g('enhFamHx')?.checked ? 'Premature-ASCVD family history present — further reduces the reassurance of CAC=0' : '';
     return bl([
       riskPrefixCc,
@@ -5076,7 +5238,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
   if((acc.c==='lo'||acc.c==='no') && !anyAbs && !carotidOverride){
     const riskPrefix0 = ageOutOfRange
       ? ageRangeNote
-      : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to ${riskLabel}`;
+      : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to ${riskLabel}`;
     // If deferral is due to CAC=0, use the CAC=0-specific rationale instead of the generic low/borderline-risk text
     if(acc.ind && acc.ind.indexOf('CAC = 0') === 0){
       const ldlNoteCac0 = ldl >= (dispLdlTgt||130)
@@ -5112,7 +5274,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
       : `Pre-treatment LDL-C is ${ldl} mg/dL, within the target <${dispLdlTgt||130} mg/dL range`;
     const riskPrefix = ageOutOfRange
       ? ageRangeNote
-      : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to ${riskLabel}`;
+      : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to ${riskLabel}`;
     return bl([
       riskPrefix,
       riskNote,
@@ -5193,7 +5355,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
   if(carotidOverride){
     const riskPrefix = ageOutOfRange
       ? ageRangeNote
-      : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to ${riskLabel}`;
+      : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to ${riskLabel}`;
     return bl([
       riskPrefix,
       `Carotid ultrasound plaque ≥1.5 mm confirmed`,
@@ -5214,7 +5376,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     const nnt10 = Math.round(1/(prevAscvd/100*0.25));
     const riskPrefix = ageOutOfRange
       ? ageRangeNote
-      : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to low risk (<3%)`;
+      : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to low risk (<3%)`;
     return bl([
       `${riskPrefix} — not a candidate for routine statin recommendation`,
       `Pre-treatment LDL-C ${ldl} mg/dL, target <${dispLdlTgt||130} mg/dL — lifestyle modification (diet, exercise, smoking cessation) is recommended first`,
@@ -5230,10 +5392,14 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     const dmLabs=dmEnhCheckedLabels();
     dmEnhLine=`Diabetes-specific risk enhancers (2026 ACC/AHA Table 17): ${dmLabs.length} confirmed: ${dmLabs.join('; ')} — in diabetes age 20–39 these change the recommendation from health-behavior counseling to considering a moderate-intensity statin (COR 2b)`;
   }
-  const statinText = statinSentence(acc, stSent);
+  const atGoalPre = !onStatin && !ascvd && (acc.c==='hi'||acc.c==='mo') && !acc.dmPath && !acc.secPath
+    && dispLdlTgt!=null && Number(ldl)<Number(dispLdlTgt);
+  const statinText = atGoalPre
+    ? statinSentence(acc, (r)=>`on risk alone this meets the indication for ${r} statin therapy`)
+    : statinSentence(acc, stSent);
   const riskPrefix = ageOutOfRange
     ? ageRangeNote
-    : `Per PREVENT 2023, the 10-year ASCVD risk is ${prevAscvd.toFixed(1)}%, corresponding to ${riskLabel}`;
+    : `Per PREVENT 2023, the 10-year ASCVD risk is ${rf(prevAscvd)}%, corresponding to ${riskLabel}`;
   return bl([
     riskPrefix,
     lowStatinLine,
@@ -5305,6 +5471,8 @@ function tableRowsFromDisplayedTable(tableId, sectionTitle){
 }
 function exportInputDataToExcel(){
   upd();
+  // Inputs can always be saved; if the result is invalid (missing required input / invalid value) the clinical result cells are left blank and the status is shown
+  const _valid=!!window.__resultValid;
 
   const now=new Date();
   const sexVal=getRadioValue('sex');
@@ -5356,16 +5524,17 @@ function exportInputDataToExcel(){
     ['Diabetes-specific risk enhancer list', dmEnhancers.length ? dmEnhancers.join('; ') : 'None', ''],
 
     {type:'section', title:'Risk Calculation Results'},
-    ['PREVENT 2023 HF risk (10-yr)', txt('prevHfNum'), 'Pre-treatment baseline'],
-    ['PREVENT 2023 ASCVD risk', txt('prevAscvdNum'), 'Pre-treatment baseline'],
-    ['PREVENT 2023 Total CVD risk', txt('prevNum'), txt('prevSub')],
-    ['Baseline risk category', txt('riskBadge'), 'Treatment indication/risk category determined from baseline'],
+    ['Result status', _valid?'Valid':'No result — missing required input or invalid value (result cells left blank; inputs saved only)', ''],
+    ['PREVENT 2023 HF risk (10-yr)', _valid?txt('prevHfNum'):'', 'Pre-treatment baseline'],
+    ['PREVENT 2023 ASCVD risk', _valid?txt('prevAscvdNum'):'', 'Pre-treatment baseline'],
+    ['PREVENT 2023 Total CVD risk', _valid?txt('prevNum'):'', txt('prevSub')],
+    ['Baseline risk category', _valid?txt('riskBadge'):'', 'Treatment indication/risk category determined from baseline'],
     ['Status note', txt('adjNote'), ''],
-    ['ACC/AHA PREVENT risk classification', txt('preventOut'), ''],
+    ['ACC/AHA PREVENT risk classification', _valid?txt('preventOut'):'', ''],
 
     {type:'section', title:'Treatment Recommendation and EMR Summary'},
-    ['ACC/AHA PREVENT treatment suggestion', txt('accRecOut'), ''],
-    ['Text for EMR copy', g('emrSummary')?.value || '', '']
+    ['ACC/AHA PREVENT treatment suggestion', _valid?txt('accRecOut'):'', ''],
+    ['Text for EMR copy', _valid?(g('emrSummary')?.value || ''):'', '']
   ];
 
   rows.push(...tableRowsFromDisplayedTable('lipidTbl', 'Lipid Parameters and Targets'));
@@ -5394,10 +5563,20 @@ function exportInputDataToExcel(){
 }
 
 
+function noValidResultMsg(){
+  const m='No valid result to output — check for missing required inputs or invalid values.';
+  ['copyStatus','copyStatusTop'].forEach(id=>{const e=g(id); if(e){ e.style.display='block'; e.className='nb warn'; e.textContent=m; }});
+}
+function printResults(){
+  upd();
+  if(!window.__resultValid){ noValidResultMsg(); return; }
+  window.print();
+}
 function copyResultSummary(){
   const area=g('emrSummary');
   const status=g('copyStatus'); const statusTop=g('copyStatusTop');
-  if(!area || !area.value) upd();
+  upd();
+  if(!window.__resultValid){ noValidResultMsg(); return; }
   const text=(area && area.value) ? area.value : '';
 
   function showOk(){
@@ -5437,8 +5616,35 @@ function copyResultSummary(){
 }
 
 /* ── MAIN UPDATE ── */
-function clearResults(){
-  const blank='<div style="font-size:13.5px;color:#185fa5;font-weight:600;padding:8px 0">Results will appear once you fill in the basic information fields.</div>';
+/* ── Input validation ──
+   ① physiologically impossible values (negative, zero, HDL ≥ TC, etc.) → block the calculation
+   ② inconsistent lipids (LDL-C > non-HDL-C) → warning only
+   ③ outside the PREVENT development range (value itself plausible) → interpretation warning only (Khan SS et al. Circulation 2024) */
+function validateInputs(){
+  const v=id=>{const x=g(id)?.value; return (x===''||x==null)?null:parseFloat(x);};
+  const err=[], warn=[], rng=[];
+  const chk=(id,lab,lo,hi,unit)=>{const x=v(id); if(x!==null && (!Number.isFinite(x)||x<lo||x>hi)) err.push(`${lab} ${x} ${unit} — allowed range ${lo}–${hi}`);};
+  chk('age','Age',18,110,'y'); chk('tc','Total cholesterol',50,1000,'mg/dL'); chk('hdl','HDL-C',5,200,'mg/dL');
+  chk('ldl','LDL-C',5,1000,'mg/dL'); chk('tg','TG',10,20000,'mg/dL'); chk('sbp','Systolic BP',60,300,'mmHg');
+  chk('egfr','eGFR',1,200,'mL/min/1.73m²'); chk('bmi','BMI',10,80,'kg/m²'); chk('uacr','UACR',0,30000,'mg/g');
+  chk('hba1c','HbA1c',3,20,'%'); chk('apob','apoB',10,400,'mg/dL');
+  chk('postTc','On-treatment total cholesterol',50,1000,'mg/dL'); chk('postHdl','On-treatment HDL-C',5,200,'mg/dL');
+  chk('postLdl','On-treatment LDL-C',5,1000,'mg/dL'); chk('postTg','On-treatment TG',10,20000,'mg/dL'); chk('postApob','On-treatment apoB',10,400,'mg/dL');
+  const pairs=[['tc','hdl','ldl',''],['postTc','postHdl','postLdl','on-treatment ']];
+  for(const [t,h,l,pre] of pairs){
+    const T=v(t),H=v(h),L=v(l);
+    if(T!==null&&H!==null&&H>=T) err.push(`${pre}HDL-C (${H}) is ≥ ${pre}total cholesterol (${T}) — check the input`);
+    else if(T!==null&&H!==null&&L!==null&&L>T-H) warn.push(`${pre}LDL-C (${L}) exceeds ${pre}non-HDL-C (${T-H}) — check sampling time or input`);
+  }
+  // PREVENT development range (plausible values, but the model is extrapolated)
+  const pr=(id,lab,lo,hi)=>{const x=v(id); if(x!==null && Number.isFinite(x) && (x<lo||x>hi)) rng.push(`${lab} ${x} (PREVENT development range ${lo}–${hi})`);};
+  pr('tc','Total cholesterol',130,320); pr('hdl','HDL-C',20,100); pr('sbp','Systolic BP',90,180); pr('egfr','eGFR',15,140); pr('bmi','BMI',18.5,39.9);
+  return {err,warn,rng};
+}
+function clearResults(msg){
+  const blank = msg
+    ? '<div style="font-size:13.5px;color:#a32d2d;font-weight:600;padding:8px 0;line-height:1.6">'+msg+'</div>'
+    : '<div style="font-size:13.5px;color:#185fa5;font-weight:600;padding:8px 0">Results will appear once you fill in the basic information fields (including eGFR).</div>';
   ['prevAscvdNum','prevHfNum','prevNum'].forEach(id=>{ if(g(id)) g(id).textContent='—'; });
   ['prevAscvdBar','prevHfBar','prevBar'].forEach(id=>{ if(g(id)) g(id).style.width='0'; });
   ['prevAscvd30Sub','prevHf30Sub','prevCvd30Sub'].forEach(id=>{ if(g(id)) g(id).textContent='30-yr: —'; });
@@ -5455,10 +5661,16 @@ function clearResults(){
   if(g('nntDetail')) g('nntDetail').style.display='none';
   if(g('lipidTbl')) g('lipidTbl').innerHTML='';
   if(g('absIndList')) renderAbsIndsDefault();
-  if(g('noResultHint')) g('noResultHint').style.display='block';
+  // Clear every output so the previous patient's results cannot be copied, printed or exported
+  if(g('emrSummary')) g('emrSummary').value='';
+  if(g('psum')) g('psum').innerHTML='';
+  window.__resultValid=false; window.__htgEmr='';
+  if(g('noResultHint')){ g('noResultHint').innerHTML = msg ? '<span style="color:#a32d2d">'+msg+'</span>' : 'Results will appear once you fill in the basic information fields (including eGFR).'; g('noResultHint').style.display='block'; }
 }
 
 function upd(){
+  window.__resultValid=false;
+  try{ updateHiddenNotice(); }catch(e){}
   if(g('noResultHint')) g('noResultHint').style.display='none';
   const ageRaw=g('age').value;
   const sexVal=document.querySelector('input[name=sex]:checked')?.value;
@@ -5467,6 +5679,8 @@ function upd(){
   const ldlRaw=g('ldl').value;
   const tgRaw=g('tg').value;
   const sbpRaw=g('sbp').value;
+  // eGFR is a required PREVENT variable — never replaced by a normal value (90); no results if blank
+  const egfrRaw=g('egfr').value;
 
   // If required inputs are incomplete, clear results and exit
   // Auto-check TG — reflect immediately from TG alone even if other required fields are missing
@@ -5520,11 +5734,11 @@ function upd(){
     }
   }
 
-  if(!ageRaw||!sexVal||!tcRaw||!hdlRaw||!ldlRaw||!tgRaw||!sbpRaw){
+  if(!ageRaw||!sexVal||!tcRaw||!hdlRaw||!ldlRaw||!tgRaw||!sbpRaw||!hasNum(egfrRaw)){
     clearResults();
-    const _egfr=parseFloat(g('egfr').value)||90;
+    const _egfr=parseFloat(g('egfr').value); // blank → NaN → no CKD classification
     const _age=parseInt(ageRaw)||0;
-    const _ckdEnh=(_egfr>=15&&_egfr<60&&_age>0&&_age<40);
+    const _ckdEnh=(_egfr>0&&_egfr<60&&_age>0&&_age<40&&!isEsrd(_egfr));
     const _cacIds=['cac0','cac1to99','cacCheck','cac300','cac1000','cacNgMild','cacNgMod'];
     const nE=[...document.querySelectorAll('.enh:checked')].filter(el=>_cacIds.indexOf(el.id)<0).length+(_ckdEnh?1:0);
     if(g('enhCount')) g('enhCount').textContent=nE;
@@ -5542,9 +5756,9 @@ function upd(){
       if(g('absIndList')){
         const items=[
           {key:'ascvd',label:'Prior ASCVD (secondary prevention)',sub:'MI · stroke · TIA · ACS · coronary revascularization · peripheral artery disease, etc.',active:!!_ascvdEarly,strength:'High intensity'},
-          {key:'ldl190',label:'LDL-C ≥190 / non-HDL-C ≥220 / apoB ≥140 mg/dL (severe hypercholesterolemia / '+fhTag()+')',sub:g('heFH')?.checked?'Excess cumulative LDL exposure, confirmed familial hypercholesterolemia':'Excess cumulative LDL exposure; familial hypercholesterolemia must be ruled out',active:_ldl190,strength:'High intensity'},
+          {key:'ldl190',label:sevLabel(_ldlEarly),sub:g('heFH')?.checked?'Excess cumulative LDL exposure, confirmed familial hypercholesterolemia':'Excess cumulative LDL exposure; familial hypercholesterolemia must be ruled out',active:_ldl190,strength:'High intensity'},
           {key:'cac',label:'CAC ≥100 / ≥1000 — sufficient condition for statin',sub:'2026 ACC/AHA Section 4.2.7: a sufficient condition for starting a statin regardless of PREVENT risk',active:false},
-          {key:'ckd',label:'CKD (eGFR 15–59) + age ≥ 40',sub:'Traditional risk equations underestimate risk in CKD',active:false},
+          {key:'ckd',label:'CKD (eGFR <60, non-dialysis) + age ≥ 40',sub:'Traditional risk equations underestimate risk in CKD',active:false},
           {key:'dm',label:'Diabetes (age 40–75)',sub:'Moderate-intensity statin regardless of LDL-C (COR 1)',active:false},
           {key:'hiv',label:'HIV (stable cART, age 40–75)',sub:'REPRIEVE trial: pitavastatin 4 mg → MACE reduced 35%',active:false},
         ];
@@ -5589,13 +5803,18 @@ function upd(){
   const ascvd=g('ascvdHx').checked;
   const vhr=g('veryHigh').checked;
 
+  // Input validation — impossible values block the calculation; inconsistencies and values outside the PREVENT range only warn
+  const _val=validateInputs();
+  if(_val.err.length){ clearResults('⚠ Not calculated because of invalid input:<br>· '+_val.err.join('<br>· ')); return; }
+  window.__inputWarn=_val;
+
   // Auto-check based on LDL value
   // LDL 160–189 / non-HDL ≥190 / ApoB ≥120: auto-check the risk enhancer (2026 ACC/AHA Table 13)
   // LDL ≥190: handled separately as an absolute indication — excluded from the enhancer to avoid double-counting
   if(g('enhLdl160')){
     const nonHdl = (tc && hdl) ? (tc - hdl) : null;
     const apobMeasEarly = parseFloat(g('apob')?.value) || null;
-    const _sevNow = sevHC(ldl).length>0;
+    const _sevNow = sevHCNum(ldl).length>0;
     const ldlTrigger  = ldl >= 160 && ldl < 190;
     const nonHdlTrigger = nonHdl !== null && nonHdl >= 190 && nonHdl < 220;
     const apobTrigger = apobMeasEarly !== null && apobMeasEarly >= 120 && apobMeasEarly < 140;
@@ -5623,11 +5842,11 @@ function upd(){
   }
 
   // Parse eGFR early — CKD classification is determined directly from the eGFR value, with no checkbox
-  const egfr=parseFloat(g('egfr').value)||90;
-  // CKD (eGFR 15–59) classification:
+  const egfr=parseFloat(egfrRaw); // required value — presence checked above (no default substitution)
+  // CKD (eGFR <60, non-dialysis) classification:
   //   age ≥40 → risk-independent statin indication (ckdAbs, handled below in absInds)
   //   age <40 → counted only as a risk enhancer (ckdEnh, auto-added to nE)
-  const ckdEnh=(egfr>=15&&egfr<60&&age<40);
+  const ckdEnh=(egfr>0&&egfr<60&&age<40&&!isEsrd(egfr));
 
   const cacIds=['cac0','cac1to99','cacCheck','cac300','cac1000','cacNgMild','cacNgMod'];
   const nE=[...document.querySelectorAll('.enh:checked')].filter(el=>cacIds.indexOf(el.id)<0).length+(ckdEnh?1:0);
@@ -5668,6 +5887,13 @@ function upd(){
   const currentHdl=hasPostRisk?postHdl:hdl;
   const currentLdl=hasPostLdl?postLdl:ldl;
   const currentTg=hasPostTg?postTg:tg;
+  // On a statin but no on-treatment values: 'current' is not measured — pre-treatment values are never used as current (target attainment pending)
+  const ldlUnk = onStatin && !hasPostLdl;
+  const nhUnk  = onStatin && !hasPostRisk;
+  const tgUnk  = onStatin && !hasPostTg;
+  const hdlUnk = onStatin && postHdl===null;
+  const MISS_TD = '<td style="color:#854f0b;font-weight:600">Not measured</td>';
+  const HOLD = '<span style="color:#854f0b;font-size:12px">Pending (on-treatment labs needed)</span>';
 
   g('vhrRow').style.display=ascvd?'flex':'none';
   if(g('vhrCriteria')) g('vhrCriteria').style.display=(ascvd && !g('veryHigh').checked)?'block':'none';
@@ -5711,7 +5937,7 @@ function upd(){
   const nonHDL=tc-hdl;
   const currentNonHDL=currentTc-currentHdl;
   const apoB_est=Math.round(0.789*ldl+0.73); // Sathiyakumar et al., Circulation 2018
-  const currentApoB_est=Math.round(0.789*currentLdl+0.73);
+  const currentApoB_est=ldlUnk?null:Math.round(0.789*currentLdl+0.73);
 
   // ApoB — measured value (2026 ACC/AHA: selective measurement recommended)
   const apobRaw=g('apob')?.value;
@@ -5720,14 +5946,19 @@ function upd(){
   const postApob_meas=hasNum(postApobRaw)?parseFloat(postApobRaw):null;
   const apoBDisplay=apob_meas!==null?apob_meas:apoB_est;
   const apoBLabel=apob_meas!==null?'measured':'estimated';
-  const currentApoBDisplay=(onStatin&&postApob_meas!==null)?postApob_meas:(apob_meas!==null?apob_meas:currentApoB_est);
-  const currentApoBLabel=(onStatin&&postApob_meas!==null)?'measured':(apob_meas!==null?'measured':'estimated');
+  // On a statin: if on-treatment apoB was not measured, do not reuse the pre-treatment measurement — use the estimate from current LDL-C
+  const currentApoBDisplay = onStatin
+    ? (postApob_meas!==null ? postApob_meas : currentApoB_est)
+    : (apob_meas!==null ? apob_meas : currentApoB_est);
+  const currentApoBLabel = onStatin
+    ? (postApob_meas!==null ? 'measured' : 'estimated')
+    : (apob_meas!==null ? 'measured' : 'estimated');
 
   // 2026 guideline ApoB measurement indication check
   const apobIndications=[];
   if(tg>=150) apobIndications.push('TG ≥ 150 mg/dL');
   if(dm) apobIndications.push('Diabetes');
-  if(onStatin && currentLdl<70) apobIndications.push('Achieved LDL-C < 70 mg/dL');
+  if(onStatin && !ldlUnk && currentLdl<70) apobIndications.push('Achieved LDL-C < 70 mg/dL');
   // LDL/non-HDL discordance: non-HDL - LDL > 30 mg/dL (excess VLDL-C → more remnants)
   if(nonHDL - ldl > 30) apobIndications.push('LDL/non-HDL discordance (non-HDL − LDL > 30 mg/dL)');
   const apobIndBox=g('apobIndBox');
@@ -5747,10 +5978,10 @@ function upd(){
   const preventBase=calcPREVENT_ALL(age,sex,nonHDL,hdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bmi,false);
   const prev=riskR(preventBase.y10.total_cvd*100);
   const prevAscvd=riskR(preventBase.y10.ascvd*100);
-  const prevHf=riskR(preventBase.y10.heart_failure*100);
+  const prevHf=hfR(preventBase.y10.heart_failure);
   const prev30=riskR(preventBase.y30.total_cvd*100);
   const prev30Ascvd=riskR(preventBase.y30.ascvd*100);
-  const prev30Hf=riskR(preventBase.y30.heart_failure*100);
+  const prev30Hf=hfR(preventBase.y30.heart_failure);
 
   // PREVENT/PCE on-treatment risk — current treatment/lipid values, displayed only as treatment status
   let preventTx=null, txPrev=null, txPrevAscvd=null, txPrevHf=null, txPrev30=null, txPrev30Ascvd=null, txPrev30Hf=null;
@@ -5759,10 +5990,10 @@ function upd(){
     preventTx=calcPREVENT_ALL(age,sex,currentNonHDL,currentHdl,sbp,bpTx,smoker,dm,egfr,uacr,hba1c,bmi,true);
     txPrev=riskR(preventTx.y10.total_cvd*100);
     txPrevAscvd=riskR(preventTx.y10.ascvd*100);
-    txPrevHf=riskR(preventTx.y10.heart_failure*100);
+    txPrevHf=hfR(preventTx.y10.heart_failure);
     txPrev30=riskR(preventTx.y30.total_cvd*100);
     txPrev30Ascvd=riskR(preventTx.y30.ascvd*100);
-    txPrev30Hf=riskR(preventTx.y30.heart_failure*100);
+    txPrev30Hf=hfR(preventTx.y30.heart_failure);
   }
 
   // Use baseline PREVENT ASCVD as primary risk for ACC/AHA classification and treatment indication
@@ -5779,23 +6010,23 @@ function upd(){
     g('adjNote').textContent='';
   } else {
     // ASCVD
-    g('prevAscvdNum').textContent=prevAscvd.toFixed(1)+'%';
+    g('prevAscvdNum').textContent=rf(prevAscvd)+'%';
     if(g('prevAscvdNum')){ const _pn=g('prevAscvdNum'); _pn.classList.remove('num-pop'); void _pn.offsetWidth; _pn.classList.add('num-pop'); }
     g('prevAscvdBar').style.width=Math.min(100,prevAscvd*4.2)+'%';
     colorBar(g('prevAscvdBar'),prevAscvd);
-    if(g('prevAscvd30Sub')) g('prevAscvd30Sub').textContent=show30?`30-yr: ${prev30Ascvd.toFixed(1)}%`:'30-yr: (shown only for ages 30–59)';
+    if(g('prevAscvd30Sub')) g('prevAscvd30Sub').textContent=show30?`30-yr: ${rf(prev30Ascvd)}%`:'30-yr: (shown only for ages 30–59)';
 
     // Heart Failure
-    g('prevHfNum').textContent=prevHf.toFixed(1)+'%';
-    g('prevHfBar').style.width=Math.min(100,prevHf*4.2)+'%';
-    colorBar(g('prevHfBar'),prevHf);
-    if(g('prevHf30Sub')) g('prevHf30Sub').textContent=show30?`30-yr: ${prev30Hf.toFixed(1)}%`:'30-yr: (shown only for ages 30–59)';
+    g('prevHfNum').textContent=hfTxt(prevHf);
+    g('prevHfBar').style.width=barWidthPct(prevHf)+'%';
+    if(Number.isFinite(prevHf)) colorBar(g('prevHfBar'),prevHf); else g('prevHfBar').style.background='#d0cec8';
+    if(g('prevHf30Sub')) g('prevHf30Sub').textContent=show30?`30-yr: ${hfTxt(prev30Hf)}`:'30-yr: (shown only for ages 30–59)';
 
     // Total CVD
-    g('prevNum').textContent=prev.toFixed(1)+'%';
+    g('prevNum').textContent=rf(prev)+'%';
     g('prevBar').style.width=Math.min(100,prev*4.2)+'%';
     colorBar(g('prevBar'),prev);
-    if(g('prevCvd30Sub')) g('prevCvd30Sub').textContent=show30?`30-yr: ${prev30.toFixed(1)}%`:'30-yr: (shown only for ages 30–59)';
+    if(g('prevCvd30Sub')) g('prevCvd30Sub').textContent=show30?`30-yr: ${rf(prev30)}%`:'30-yr: (shown only for ages 30–59)';
   }
 
   // ── Absolute indication flags (calculated before badge display) ──
@@ -5807,8 +6038,8 @@ function upd(){
   const cac1to99Active=g('cac1to99')&&g('cac1to99').checked;  // CAC 1–99 — has its own dedicated override (COR 2a)
   const cac1000Active=g('cac1000')&&g('cac1000').checked;     // CAC ≥1000
   const anyCAC=cac1to99Active||cacActive||cac1000Active||cacNgMildActive||cacNgModActive;
-  const ckdAbs=(egfr>=15&&egfr<60&&age>=40);
-  const dmEsrd=dm&&egfr>0&&egfr<15; // end-stage kidney disease (dialysis level) — evidence overrides the risk-independent DM rule 'risk-independent' principle is overridden by this evidence
+  const ckdAbs=(egfr>0&&egfr<60&&age>=40&&!isEsrd(egfr)); // non-dialysis CKD (including G5 non-dialysis)
+  const dmEsrd=dm&&isEsrd(egfr); // maintenance dialysis — this evidence overrides the risk-independent diabetes principle
   const dmMrf=dmMultiFactors().length>=2;
   const dmAbs=dm&&age>=40&&age<=75&&!dmEsrd;
   const hivChecked=g('enhHiv')?.checked??false;
@@ -5822,16 +6053,16 @@ function upd(){
     const notes=[];
     if(!excludeAscvd && ascvd) notes.push(vhr?'Established ASCVD (very high risk: LDL<55 target)':'Established ASCVD (high-intensity statin, LDL<70 target)');
     if(ldl190Abs) notes.push('Severe hypercholesterolemia ('+sevList.join('·')+') — '+fhTag()+', high-intensity statin regardless of risk');
-    if(sevEsrd) notes.push('Severe hypercholesterolemia + end-stage kidney disease (eGFR<15, dialysis level) — new statin initiation not recommended in dialysis patients (COR 3); continuing if already taking before dialysis is reasonable (COR 2b)');
+    if(sevEsrd) notes.push('Severe hypercholesterolemia + maintenance dialysis — new statin initiation not recommended in dialysis patients (COR 3); continuing if already taking before dialysis is reasonable (COR 2b)');
     if(cac1000Active&&!ascvd) notes.push('CAC ≥1000 — start LLT (COR 1), LDL<55 target');
     if(cacActive&&!cac300Active&&!ascvd) notes.push('CAC 100–299 or ≥75th percentile — start LLT (COR 1), LDL<70 target');
     if(cac1to99Active&&!ascvd) notes.push('CAC 1–99 — moderate-intensity statin reasonable (COR 2a), LDL<100 target');
     if(cac300Active&&!ascvd) notes.push('CAC 300–999 — start LLT (COR 1), LDL<70 target (optional <55, COR 2a)');
     if(cacNgModActive&&!ascvd) notes.push('Incidental CAC on nongated CT (moderate to severe) — moderate- to high-intensity statin (COR 2a), LDL<70 target');
     if(cacNgMildActive&&!ascvd) notes.push('Incidental CAC on nongated CT (mild) — moderate-intensity statin (COR 2a), LDL<100 target');
-    if(ckdAbs&&!ascvd) notes.push('CKD (eGFR 15–59) + age≥40 — risk-independent moderate-intensity statin');
+    if(ckdAbs&&!ascvd) notes.push('CKD (eGFR <60, non-dialysis) + age≥40 — risk-independent moderate-intensity statin');
     if(dmAbs&&!ascvd) notes.push(`Diabetes age 40–75 — regardless of LDL and risk, ${(primRisk>=10||dmMrf)?'High intensity':'Moderate intensity'} statin`);
-    if(dmEsrd&&!ascvd) notes.push('Diabetes + end-stage kidney disease (eGFR<15, dialysis level) — benefit of new statin initiation unclear, individual consultation needed (takes precedence over the risk-independent diabetes rule)');
+    if(dmEsrd&&!ascvd) notes.push('Diabetes + maintenance dialysis — benefit of new statin initiation unclear, individual consultation needed (takes precedence over the risk-independent diabetes rule)');
     if(hivAbs&&!ascvd) notes.push('HIV (stable cART, age 40–75) — risk-independent moderate-intensity statin (Class I)');
     return notes;
   }
@@ -5841,7 +6072,9 @@ function upd(){
   const adjNote=g('adjNote');
   if(!ageOutOfRange){
     let bT,bC,bBg;
-    if(ascvd){bT='Baseline determination: secondary prevention (prior ASCVD)';bC='#a32d2d';bBg='#fcebeb';}
+    // PREVENT not applicable: ASCVD, severe hypercholesterolemia (LDL ≥190 etc.), HeFH → the numbers above are for reference only
+    if(ascvd){bT='Baseline determination: secondary prevention (prior ASCVD) — PREVENT not applied, values above for reference only';bC='#a32d2d';bBg='#fcebeb';}
+    else if(sevHC(ldl).length && !isEsrd(egfr)){bT='Baseline determination: '+(sevHCNum(ldl).length?'severe hypercholesterolemia':'confirmed HeFH')+' — PREVENT not applied, values above for reference only';bC='#a32d2d';bBg='#fcebeb';}
     else if(primRisk<3){bT='Baseline determination: low risk  < 3% (PREVENT-ASCVD)';bC='#3b6d11';bBg='#eaf3de';}
     else if(primRisk<5){bT='Baseline determination: borderline risk  3–5% (PREVENT-ASCVD)';bC='#3b6d11';bBg='#eaf3de';}
     else if(primRisk<10){bT='Baseline determination: intermediate risk  5–10% (PREVENT-ASCVD)';bC='#854f0b';bBg='#faeeda';}
@@ -5875,7 +6108,7 @@ function upd(){
             </div>
             <div class="rcell dim">
               <div class="rlabel">Heart Failure Risk</div>
-              <div class="rnum">${fmtRisk(txPrevHf)}</div>
+              <div class="rnum">${hfTxt(txPrevHf)}</div>
               <div class="bw"><div class="bar" style="width:${barWidthPct(txPrevHf)}%;background:${riskColor(txPrevHf)}"></div></div>
               <div class="rsub">On-treatment · heart failure risk</div>
             </div>
@@ -5889,8 +6122,8 @@ function upd(){
           <table class="lt" style="margin-top:8px">
             <thead><tr><th>Comparison</th><th>PREVENT ASCVD</th><th>PREVENT HF</th><th>PREVENT Total CVD</th><th>Risk Range</th></tr></thead>
             <tbody>
-              <tr><td>Pre-treatment baseline</td><td style="font-weight:700">${fmtRisk(prevAscvd)}</td><td style="font-weight:700">${fmtRisk(prevHf)}</td><td>${fmtRisk(prev)}</td><td>${baseCat}</td></tr>
-              <tr><td>On-treatment</td><td style="font-weight:700">${fmtRisk(txPrevAscvd)}</td><td style="font-weight:700">${fmtRisk(txPrevHf)}</td><td>${fmtRisk(txPrev)}</td><td>${txCat}</td></tr>
+              <tr><td>Pre-treatment baseline</td><td style="font-weight:700">${fmtRisk(prevAscvd)}</td><td style="font-weight:700">${hfTxt(prevHf)}</td><td>${fmtRisk(prev)}</td><td>${baseCat}</td></tr>
+              <tr><td>On-treatment</td><td style="font-weight:700">${fmtRisk(txPrevAscvd)}</td><td style="font-weight:700">${hfTxt(txPrevHf)}</td><td>${fmtRisk(txPrev)}</td><td>${txCat}</td></tr>
             </tbody>
           </table>
           <div class="nb warn" style="margin-top:6px">Even if on-treatment risk is lower, the baseline risk category is retained as the pre-treatment determination. On-treatment values are a supplementary indicator for residual risk and whether the LDL target is met.</div>
@@ -5921,11 +6154,11 @@ function upd(){
     <div style="font-size:12.5px;color:#5f5e5a">Basis: ${preventCat.basis}</div>
     ${ksolExc.length?`<div style="font-size:13.5px;font-weight:700;color:#a32d2d;margin-top:6px;line-height:1.6">⚠ Meets a risk-category-independent indication — ${ksolExc.map(n=>`(${n})`).join(' ')}</div>`:''}`;
   g('preventDetail').innerHTML=
-    `Pre-treatment baseline: 10-yr ASCVD ${prevAscvd.toFixed(1)}% · 10-yr Total CVD ${prev.toFixed(1)}% · 10-yr HF ${prevHf.toFixed(1)}%<br>`+
+    `Pre-treatment baseline: 10-yr ASCVD ${rf(prevAscvd)}% · 10-yr Total CVD ${rf(prev)}% · 10-yr HF ${hfTxt(prevHf)}<br>`+
     (show30
-      ? `Pre-treatment baseline: 30-yr ASCVD ${prev30Ascvd.toFixed(1)}% · 30-yr Total CVD ${prev30.toFixed(1)}% · 30-yr HF ${prev30Hf.toFixed(1)}%`
+      ? `Pre-treatment baseline: 30-yr ASCVD ${rf(prev30Ascvd)}% · 30-yr Total CVD ${rf(prev30)}% · 30-yr HF ${hfTxt(prev30Hf)}`
       : `30-yr risk: shown only for ages 30–59 (PREVENT 2023 30-year model age range)`)+
-    (onStatin&&hasPostRisk?`<br>On-treatment: 10-yr ASCVD ${txPrevAscvd.toFixed(1)}% · 10-yr Total CVD ${txPrev.toFixed(1)}% · 10-yr HF ${txPrevHf.toFixed(1)}%`:``);
+    (onStatin&&hasPostRisk?`<br>On-treatment: 10-yr ASCVD ${rf(txPrevAscvd)}% · 10-yr Total CVD ${rf(txPrev)}% · 10-yr HF ${hfTxt(txPrevHf)}`:``);
 
   // ACC/AHA rec — baseline indication; current values are used for control/add-on assessment
   let acc=accRec(age,primRisk,ldl,dm,ascvd,vhr,nE,tg,smoker,bpTx,prev30Ascvd,egfr);
@@ -5933,17 +6166,18 @@ function upd(){
   // ── accRec override: correct risk-independent absolute indications not handled in accRec ──
   // (ASCVD and LDL≥190 already handled in accRec; CKD and CAC are not)
   if(!ascvd && !ldl190Abs){
-    // CKD (eGFR 15–59 + age≥40): when accRec returns low-risk lifestyle modification
-    if(ckdAbs && (!acc.ldlTgt || acc.ldlTgt > 100)){
+    // CKD (eGFR <60, non-dialysis + age≥40): when accRec returns low-risk lifestyle modification
+    // borderline 'shared decision' (c:'no', target <100) and low risk (c:'lo') are also corrected — CKD stage 3–4 age 40–75 is a risk-independent indication
+    if(ckdAbs && (!acc.ldlTgt || acc.ldlTgt > 100 || acc.c==='no' || acc.c==='lo')){
       if(ldl<100){
-        acc={c:'no',l:'LDL target already met (pre-treatment)',ind:'CKD (eGFR 15–59) + age≥40 — pre-treatment LDL already at target',
+        acc={c:'no',l:'LDL target already met (pre-treatment)',ind:'CKD (eGFR <60, non-dialysis) + age≥40 — pre-treatment LDL already at target',
              d:[],
              n:'Pre-treatment LDL-C is already at or below the target &lt;100 mg/dL.<br>2026 ACC/AHA "regardless of LDL-C level" principle means a statin should be considered in CKD, but the guideline does not explicitly require <b>starting a statin when the target is already met before treatment</b>. Lifestyle modification and periodic follow-up are recommended.',
              nt:'suc',ldlTgt:100,nhTgt:130};
       } else {
-        acc={c:'mo',l:'Moderate intensity',ind:'CKD (eGFR 15–59) + age≥40 — risk-independent statin',
+        acc={c:'mo',l:'Moderate intensity',ind:'CKD (eGFR <60, non-dialysis) + age≥40 — risk-independent statin',
              d:['Atorvastatin 10–20 mg','Rosuvastatin 5–10 mg'],
-             n:'CKD (eGFR 15–59) + age≥40: moderate-intensity statin recommended regardless of the PREVENT score. LDL target &lt;100 mg/dL (cardiovascular protection prior to dialysis).',
+             n:'CKD (eGFR <60, non-dialysis) + age≥40: moderate-intensity statin recommended regardless of the PREVENT score. LDL target &lt;100 mg/dL (cardiovascular protection prior to dialysis).',
              nt:'info',ldlTgt:100,nhTgt:130};
       }
     }
@@ -5965,8 +6199,8 @@ function upd(){
       } else {
         acc={c:'hi',l:'High intensity',ind:'CAC 100–299 or ≥75th percentile — start LLT (COR 1, LDL <70)',
              d:['Atorvastatin 40–80 mg','Rosuvastatin 20–40 mg'],
-             n:'CAC 100–299 or ≥75th percentile for age, sex and race: 2026 Figure 13 — start LDL-C-lowering therapy regardless of PREVENT risk (COR 1). Targets: LDL-C ≥50% reduction, LDL-C &lt;70 mg/dL, non-HDL-C &lt;100 mg/dL.',
-             nt:'warn',ldlTgt:70,nhTgt:100,pct:'50',noAb:true,cacPath:true};
+             n:'CAC 100–299 or ≥75th percentile for age, sex and race: 2026 Figure 13 — start LDL-C-lowering therapy regardless of PREVENT risk (COR 1). Targets: LDL-C ≥50% reduction, LDL-C &lt;70 mg/dL, non-HDL-C &lt;100 mg/dL, optional apoB &lt;70 mg/dL (Figure 1).',
+             nt:'warn',ldlTgt:70,nhTgt:100,abTgt:70,pct:'50',cacPath:true};
       }
     }
     // incidental on nongated CT — moderate to severe: moderate- to high-intensity (COR 2a), ≥50%, LDL <70, non-HDL <100
@@ -6022,8 +6256,8 @@ function upd(){
 
     // HIV (stable cART, age 40–75): risk-independent moderate-intensity statin (2026 Class I)
     if(hivAbs){
-      if(!acc.ldlTgt || acc.ldlTgt > 100){
-        // When HIV alone determines the prescription
+      if(!acc.ldlTgt || acc.ldlTgt > 100 || acc.c==='no' || acc.c==='lo'){
+        // When HIV alone determines the prescription (including the borderline shared decision)
         if(ldl<100){
           acc={c:'no',l:'LDL target already met (pre-treatment)',ind:'HIV (stable cART, age 40–75) — pre-treatment LDL already at target',
                d:[],
@@ -6093,8 +6327,8 @@ function upd(){
     {
       key:'ldl190',
       active:ldl190Abs,
-      label:'LDL-C ≥190 / non-HDL-C ≥220 / apoB ≥140 mg/dL (severe hypercholesterolemia / '+fhTag()+')',
-      detail:ldl190Abs?(()=>{const fhHR=sev190Risk(dm).hi;return`Present: ${sevList.join(' · ')} mg/dL — high-intensity statin, LDL target &lt;${fhHR?70:100} mg/dL${fhHR?'':' · intensify to &lt;70 if confirmed HeFH, additional risk factors or subclinical atherosclerosis'}${ascvd?'':`<br><span style="color:#854f0b">⚠ Severe hypercholesterolemia (LDL ≥190 · non-HDL ≥220 · apoB ≥140): apply after excluding secondary causes (diet, thyroid, nephrotic syndrome, drugs etc.) and confirming with repeat measurement (Recommendation 1). If below threshold after correcting secondary causes, reassess with the corrected values</span>`}`})():'Not applicable',
+      label:sevLabel(ldl),
+      detail:ldl190Abs?(()=>{const fhHR=sev190Risk(dm).hi;return`Present: ${sevList.join(' · ')}${sevHCNum(ldl).length?' mg/dL':''} — high-intensity statin, LDL target &lt;${fhHR?70:100} mg/dL${fhHR?'':' · intensify to &lt;70 if confirmed HeFH, additional risk factors or subclinical atherosclerosis'}${ascvd?'':`<br><span style="color:#854f0b">⚠ Severe hypercholesterolemia (LDL ≥190 · non-HDL ≥220 · apoB ≥140): apply after excluding secondary causes (diet, thyroid, nephrotic syndrome, drugs etc.) and confirming with repeat measurement (Recommendation 1). If below threshold after correcting secondary causes, reassess with the corrected values</span>`}`})():'Not applicable',
       strength:'High intensity',
       basis:'Excessive cumulative LDL exposure; rule out familial hypercholesterolemia'
     },
@@ -6131,7 +6365,7 @@ function upd(){
     {
       key:'ckd',
       active:ckdAbs,
-      label:`CKD (eGFR 15–59) + age ≥ 40`,
+      label:`CKD (eGFR <60, non-dialysis) + age ≥ 40`,
       detail:ckdAbs?`Current eGFR ${egfr} mL/min, age ${age} — moderate-intensity statin recommended`:(egfr>=15&&egfr<60?`Meets CKD criteria but age ${age} (under 40 — automatically applied as a risk enhancer instead)`:'Not applicable'),
       strength:'Moderate intensity',
       basis:'Traditional risk equations underestimate risk in CKD; dialysis patients are judged separately'
@@ -6142,7 +6376,7 @@ function upd(){
       label:`Diabetes (age 40–75)`,
       detail:dmAbs?`Diabetes at age ${age} — ${primRisk>=10?'PREVENT ≥10%: high intensity (COR 2a)':dmMrf?'Multiple risk factors (≥2): high intensity (COR 2a)':'Moderate intensity (COR 1)'} statin recommended`:(dmEsrd?`Diabetes present but eGFR ${egfr} (end-stage kidney disease / dialysis level) — benefit of new statin initiation unclear, individual consultation needed`:(dm?`Diabetes present but age ${age} (outside 40–75 — ages 20–39 and>75 follow separate pathways)`:'Not applicable')),
       strength:dm&&(primRisk>=10||dmMrf)?'High intensity':'Moderate intensity',
-      basis:'Diabetes age 40–75: start a moderate-intensity statin regardless of LDL-C and PREVENT (COR 1). However, in end-stage kidney disease (dialysis level) the evidence for new initiation is unclear (4D and AURORA)'
+      basis:'Diabetes age 40–75: start a moderate-intensity statin regardless of LDL-C and PREVENT (COR 1). However, in patients on maintenance dialysis the evidence for new initiation is unclear (4D and AURORA)'
     },
     {
       key:'hiv',
@@ -6249,27 +6483,37 @@ function upd(){
     else if((cac1to99Active||cacNgMildActive) && dispLdlTgt > 100){ dispLdlTgt=100; dispNhTgt=Math.min(dispNhTgt,130); }
   }
 
-  // ApoB targets — numerically aligned with the LDL targets (this tool: <55/<70/<100)
-  const dispAbTgt = dispLdlTgt==null ? null
+  // ApoB targets (2026 ACC/AHA, optional goals COR 2a) — matched to the LDL-C goal: <55→<55, <70→<70, <100→<90
+  // No corresponding apoB goal above an LDL-C goal of <100 (reference value only).
+  let dispAbTgt = dispLdlTgt==null ? null
     : (acc.noAb && dispLdlTgt===acc.ldlTgt) ? null   // CAC: categories with no apoB target in the figure
     : (acc.abTgt!=null && dispLdlTgt===acc.ldlTgt) ? acc.abTgt   // diabetes: moderate-intensity apoB <90, high intensity <70 (2026 algorithm)
-    : (dispLdlTgt<=55 ? 55 : dispLdlTgt<=70 ? 70 : 100);
+    : (dispLdlTgt<=55 ? 55 : dispLdlTgt<=70 ? 70 : dispLdlTgt<=100 ? 90 : null);
+  // The TG condition applies only to PREVENT-based primary prevention (not to severe hypercholesterolemia / HeFH / CAC pathways)
+  // CAC pathway (Figure 1: CAC 100–999 → apoB <70, ≥1000 → <55) has no TG condition
+  const abTgNotApplicable = dispAbTgt!=null && !ascvd && !dm && !sevHC(ldl).length && !acc.cacPath && !(currentTg>=150 && currentTg<=499);
+  if(abTgNotApplicable) dispAbTgt=null;
 
   const curLabel=onStatin?'On-treatment':'Current/pre-treatment';
   const showCur = onStatin; // Blank the current/on-treatment column if not on a statin
-  const curLdlCell   = showCur ? `<td style="font-weight:600">${currentLdl} mg/dL <span style="font-size:11.5px;color:#888">(on-treatment)</span></td>` : `<td style="color:#b4b2a9">—</td>`;
-  const curNhCell    = showCur ? `<td style="font-weight:600">${currentNonHDL} mg/dL</td>` : `<td style="color:#b4b2a9">—</td>`;
-  const curApoBCell  = showCur ? `<td style="font-weight:600">${currentApoBLabel==='measured'?currentApoBDisplay:'~'+currentApoBDisplay} mg/dL</td>` : `<td style="color:#b4b2a9">—</td>`;
-  const curTgCell    = showCur ? `<td style="font-weight:600">${currentTg} mg/dL</td>` : `<td style="color:#b4b2a9">—</td>`;
-  const curHdlCell   = showCur ? `<td style="font-weight:600">${currentHdl} mg/dL</td>` : `<td style="color:#b4b2a9">—</td>`;
-  const statusLdl    = showCur ? statusCell(currentLdl,dispLdlTgt) : statusCell(ldl,dispLdlTgt);
-  const statusNh     = showCur ? statusCell(currentNonHDL,dispNhTgt) : statusCell(nonHDL,dispNhTgt);
-  const statusApoB   = showCur ? statusCell(currentApoBDisplay,dispAbTgt) : statusCell(apoBDisplay,dispAbTgt);
-  const statusTg     = showCur ? statusCell(currentTg,150) : statusCell(tg,150);
-  const statusHdl    = showCur ? statusHdlCell(currentHdl,sex) : statusHdlCell(hdl,sex);
+  const apoBUnk = showCur && currentApoBDisplay==null;
+  const curLdlCell   = !showCur ? `<td style="color:#b4b2a9">—</td>` : ldlUnk ? MISS_TD : `<td style="font-weight:600">${currentLdl} mg/dL <span style="font-size:11.5px;color:#888">(on-treatment)</span></td>`;
+  const curNhCell    = !showCur ? `<td style="color:#b4b2a9">—</td>` : nhUnk ? MISS_TD : `<td style="font-weight:600">${currentNonHDL} mg/dL</td>`;
+  const curApoBCell  = !showCur ? `<td style="color:#b4b2a9">—</td>` : apoBUnk ? MISS_TD : `<td style="font-weight:600">${currentApoBLabel==='measured'?currentApoBDisplay:'~'+currentApoBDisplay} mg/dL</td>`;
+  const curTgCell    = !showCur ? `<td style="color:#b4b2a9">—</td>` : tgUnk ? MISS_TD : `<td style="font-weight:600">${currentTg} mg/dL</td>`;
+  const curHdlCell   = !showCur ? `<td style="color:#b4b2a9">—</td>` : hdlUnk ? MISS_TD : `<td style="font-weight:600">${currentHdl} mg/dL</td>`;
+  const statusLdl    = showCur ? (ldlUnk ? HOLD : statusCell(currentLdl,dispLdlTgt)) : statusCell(ldl,dispLdlTgt);
+  const statusNh     = showCur ? (nhUnk ? HOLD : statusCell(currentNonHDL,dispNhTgt)) : statusCell(nonHDL,dispNhTgt);
+  // Estimated apoB (converted from LDL-C) is not used to judge target attainment — direct measurement recommended
+  const _abIsEst = showCur ? currentApoBLabel!=='measured' : apob_meas===null;
+  const statusApoB   = (apoBUnk && dispAbTgt!=null) ? HOLD
+                     : (_abIsEst && dispAbTgt!=null) ? '<span style="color:#888780;font-size:12px">Estimate — measure directly to judge</span>'
+                     : (showCur ? statusCell(currentApoBDisplay,dispAbTgt) : statusCell(apoBDisplay,dispAbTgt));
+  const statusTg     = showCur ? (tgUnk ? HOLD : statusCell(currentTg,150)) : statusCell(tg,150);
+  const statusHdl    = showCur ? (hdlUnk ? HOLD : statusHdlCell(currentHdl,sex)) : statusHdlCell(hdl,sex);
   const ldlTgtCell = dispLdlTgt!=null ? `&lt;${dispLdlTgt} <span style="font-size:11.5px;color:#888">mg/dL</span>` : `<span style="color:#854f0b;font-size:12.5px">No established target (individualize)</span>`;
   const nhTgtCell  = dispNhTgt!=null  ? `&lt;${dispNhTgt} <span style="font-size:11.5px;color:#888">mg/dL</span>`  : `<span style="color:#854f0b;font-size:12.5px">No established target (individualize)</span>`;
-  const abTgtCell  = dispAbTgt!=null  ? `&lt;${dispAbTgt} mg/dL` : (acc&&acc.noAb ? `<span style="color:#854f0b;font-size:12.5px">Not specified (2026 Figure 13)</span>` : `<span style="color:#854f0b;font-size:12.5px">No established target (individual judgment)</span>`);
+  const abTgtCell  = dispAbTgt!=null  ? `&lt;${dispAbTgt} mg/dL` : abTgNotApplicable ? `<span style="color:#854f0b;font-size:12.5px">Not applicable (primary prevention: optional goal when TG 150–499)</span>` : (acc&&acc.noAb ? `<span style="color:#854f0b;font-size:12.5px">Not specified (2026 Figure 13)</span>` : `<span style="color:#854f0b;font-size:12.5px">No established target (individual judgment)</span>`);
   g('lipidTbl').innerHTML=`
     <tr><td>LDL-C</td><td style="font-weight:600">${ldl} mg/dL</td>${curLdlCell}<td>${ldlTgtCell}</td><td>${statusLdl}</td></tr>
     <tr><td>Non-HDL-C <span style="color:#888;font-size:11.5px">(TC−HDL)</span></td><td style="font-weight:600">${nonHDL} mg/dL</td>${curNhCell}<td>${nhTgtCell}</td><td>${statusNh}</td></tr>
@@ -6282,9 +6526,37 @@ function upd(){
   const accBase=accRec(age,primRisk,ldl,dm,ascvd,vhr,0,tg,smoker,bpTx,prev30Ascvd,egfr);
   const upgraded=!ascvd&&nE>0&&accBase.l!==acc.l;
 
-  g('accRecOut').innerHTML=recHTML(acc,'ACC/AHA · PREVENT-based — determined from baseline risk');
+  const _hdr = ascvd ? 'ACC/AHA · secondary-prevention pathway (PREVENT not applied)'
+    : isEsrd(egfr) ? 'ACC/AHA · maintenance dialysis (individual judgment)'
+    : sevHC(ldl).length ? 'ACC/AHA · severe hypercholesterolemia / FH pathway (PREVENT not applied)'
+    : ageOutOfRange ? 'ACC/AHA · outside the PREVENT age range — individual judgment'
+    : 'ACC/AHA · PREVENT-based — determined from baseline risk';
+  g('accRecOut').innerHTML=recHTML(acc,_hdr);
+  if(ascvd && isEsrd(egfr)){
+    g('accRecOut').innerHTML+=`<div class="dial-asc-note" style="margin-top:8px;padding:8px 11px;background:#faeeda;border-radius:8px;border-left:3px solid #ef9f27;font-size:12.5px;color:#854f0b;line-height:1.6">⚠ <b>ASCVD + maintenance dialysis</b>: secondary-prevention recommendations are shown, but trials in dialysis patients (4D · AURORA) did not show a cardiovascular benefit of statins. Continuing an existing statin is reasonable; <b>new initiation should be decided individually with nephrology</b>.</div>`;
+  }
+  // Primary prevention with pre-treatment LDL-C already below target: risk-based indication but small absolute benefit → CPR reclassification / shared decision-making
+  if(!onStatin && !ascvd && !anyAbs && (acc.c==='mo'||acc.c==='hi') && !acc.dmPath && dispLdlTgt!=null && ldl<dispLdlTgt){
+    const _hi=acc.c==='hi', _rrr=statinRRR(ldl,_hi), _nnt=Math.round(1/(primRisk/100*_rrr/100));
+    g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#faeeda;border-radius:8px;border-left:4px solid #ef9f27">
+      <div style="font-size:12.5px;font-weight:700;color:#854f0b;margin-bottom:4px">▲ Pre-treatment LDL-C ${ldl} mg/dL — already below the &lt;${dispLdlTgt} mg/dL target</div>
+      <div style="font-size:13px;color:#1a1a18;line-height:1.65">In primary prevention the statin indication is set by <b>risk</b>, not by LDL-C, so the recommendation itself stands. However, statin benefit is <b>proportional to the absolute LDL-C reduction</b>, so with a low baseline LDL-C the same intensity yields less benefit.<br>
+      ▸ Expected LDL-C reduction ~${Math.round(ldl*(_hi?0.50:0.35))} mg/dL → RRR ~${_rrr.toFixed(0)}% → 10-year NNT ~<b>${_nnt}</b> (linked to baseline LDL)<br>
+      ▸ ${acc.cacPath?'The indication rests on the CAC findings, so share the expected benefit and use <b>shared decision-making</b>':'Check risk enhancers, then <b>reclassify with CAC</b> (CPR) — CAC=0: deferral reasonable (COR 2a); CAC &gt;0: start a statin'} · consider life expectancy, polypharmacy and patient preference</div>
+    </div>`;
+  }
   // LDL ≥190: note on excluding secondary causes and confirming by repeat measurement (2026 ACC/AHA 4.2.4.3 Rec 1)
-  if(sevHC(ldl).length && !ascvd && !isEsrd(egfr)){
+  if(ckdAbs && egfr<15){
+    g('accRecOut').innerHTML+=`<div class="g5-note" style="margin-top:8px;padding:8px 11px;background:#eaf2fb;border-radius:8px;border-left:3px solid #185fa5;font-size:12.5px;color:#0c447c;line-height:1.6">▸ <b>CKD G5, non-dialysis (eGFR ${egfr})</b>: the dialysis restriction on new statin initiation (4D · AURORA) does not apply. 2026 ACC/AHA names CKD stage 3–4; G5 non-dialysis is covered by KDIGO (statin recommended in non-dialysis CKD ≥50 y). Decide individually if dialysis is imminent.</div>`;
+  }
+  if(window.__inputWarn && (window.__inputWarn.warn.length || window.__inputWarn.rng.length)){
+    const w=window.__inputWarn;
+    g('accRecOut').innerHTML+=`<div class="input-warn" style="margin-top:8px;padding:8px 11px;background:#fff7e6;border-radius:8px;border-left:3px solid #ef9f27;font-size:12.5px;color:#854f0b;line-height:1.6">`
+      +(w.warn.length?`⚠ Check input: ${w.warn.join(' · ')}<br>`:'')
+      +(w.rng.length?`⚠ Input outside the PREVENT development range: ${w.rng.join(' · ')} — risk is calculated but extrapolated; interpret with caution`:'')
+      +`</div>`;
+  }
+  if(sevHCNum(ldl).length && !ascvd && !isEsrd(egfr)){
     g('accRecOut').innerHTML+=`<div class="ldl190-note" style="margin-top:8px;padding:8px 11px;background:#faeeda;border-radius:8px;border-left:3px solid #ef9f27;font-size:13px;color:#854f0b;line-height:1.6">⚠ Severe hypercholesterolemia (LDL ≥190 · non-HDL ≥220 · apoB ≥140): apply after excluding secondary causes (diet, thyroid, nephrotic syndrome, drugs etc.) and confirming with repeat measurement (Recommendation 1). If below threshold after correcting secondary causes, reassess with the corrected values</div>`;
   }
 
@@ -6304,7 +6576,7 @@ function upd(){
       <div id="cprIIbBox" style="margin-top:8px;padding:10px 12px;background:#eaf2fb;border-radius:8px;border-left:4px solid #185fa5">
         <div style="font-size:12.5px;font-weight:700;color:#185fa5;margin-bottom:4px">📋 CPR Class IIb Note for 30-Year ASCVD ≥10%</div>
         <div style="font-size:12.5px;color:#1a1a18;line-height:1.65">
-          10-year ASCVD is ${primRisk.toFixed(1)}% (<b>low risk</b>), but 30-year ASCVD is <b>${prev30Ascvd.toFixed(1)}%</b> — confirming long-term cumulative risk.<br>
+          10-year ASCVD is ${rf(primRisk)}% (<b>low risk</b>), but 30-year ASCVD is <b>${rf(prev30Ascvd)}%</b> — confirming long-term cumulative risk.<br>
           <b>prescribing is based on 10-year risk</b>, and considering the NNT (about ${Math.round(1/(primRisk/100*0.25))}), the case for routine statin prescription is weak.<br>
           However, <b>strongly intensifying lifestyle modification</b> and sharing the long-term risk with the patient for shared decision-making is recommended.
         </div>
@@ -6314,18 +6586,22 @@ function upd(){
         </div>
       </div>`;
   }
-  if(onStatin){
+  if(onStatin && ldlUnk){
+    g('accRecOut').innerHTML+=`<div class="ldl-unk-note" style="margin-top:8px;padding:8px 11px;background:#faeeda;border-radius:8px;border-left:3px solid #ef9f27;font-size:12.5px;color:#854f0b;line-height:1.6">⚠ Currently on a statin but <b>on-treatment LDL-C not entered</b> — the pre-treatment value (${ldl} mg/dL) is not taken as the current value, and attainment of the target${dispLdlTgt!=null?` &lt;${dispLdlTgt} mg/dL`:''} is <b>pending</b>. Enter the on-treatment lipid panel.</div>`;
+  } else if(onStatin){
     if(dispLdlTgt==null){
       g('accRecOut').innerHTML+=`<div class="nb warn">Currently on a statin: the baseline risk category is <b>${preventCat.cat}</b>. Current LDL-C ${currentLdl} mg/dL — no established LDL-C target applies in this state, so met/not-met status is not determined. Consult individually with nephrology regarding whether to continue.</div>`;
     } else {
       const ldlGap=Math.max(0,Math.round(currentLdl-dispLdlTgt));
-      const controlClass=currentLdl<=dispLdlTgt?'suc':'warn';
-      g('accRecOut').innerHTML+=`<div class="nb ${controlClass}">Currently on a statin: the baseline risk category is kept as <b>${preventCat.cat}</b>. Current LDL-C ${currentLdl} mg/dL, target &lt;${dispLdlTgt} mg/dL ${currentLdl<=dispLdlTgt?'met':'not met: further reduction needed '+ldlGap+' mg/dL'}.</div>`;
+      const controlClass=currentLdl<dispLdlTgt?'suc':'warn';
+      g('accRecOut').innerHTML+=`<div class="nb ${controlClass}">Currently on a statin: the baseline risk category is kept as <b>${preventCat.cat}</b>. Current LDL-C ${currentLdl} mg/dL, target &lt;${dispLdlTgt} mg/dL ${currentLdl<dispLdlTgt?'met':'not met: further reduction needed '+ldlGap+' mg/dL'}.</div>`;
     }
   }
   {
     const _htg=htgInfo({tg:currentTg, fasting:!g('tgNonfasting')?.checked, persist:!!g('tgPersist')?.checked, fcs:!!g('fcsDx')?.checked,
-      ascvd, dm, age, ldl:currentLdl, nonHdl:(currentTc!=null&&currentHdl!=null)?(currentTc-currentHdl):null, onStatin, bpTx, smoker, egfr, uacr, nE, prevAscvd});
+      ascvd, dm, age, ldl:(ldlUnk?null:currentLdl), nonHdl:(!nhUnk&&currentTc!=null&&currentHdl!=null)?(currentTc-currentHdl):null, onStatin, bpTx, smoker, egfr, uacr, nE, prevAscvd,
+      sev:(!ascvd && sevHC(ldl).length) ? (sevHCNum(ldl).length?'Severe hypercholesterolemia':'Confirmed HeFH') : '',
+      maxTol: !!g('maxTolStatin')?.checked || !!g('statinIntol')?.checked, tgUnk});
     window.__htgEmr=_htg.emr;
     if(g('statinIntol')?.checked){
       g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#f3edfb;border-radius:8px;border-left:4px solid #6b4fa0">
@@ -6356,7 +6632,7 @@ function upd(){
     </div>`;
   }
 
-  // ── CKD statin selection caution (eGFR 15–59) ──
+  // ── CKD statin selection caution (eGFR <60, non-dialysis) ──
   if((ckdAbs||ckdEnh) && acc.c!=='lo' && acc.c!=='no'){
     const ckdEgrNote = Number(egfr)<30
       ? `eGFR ${egfr} mL/min (<30): <b>Limit rosuvastatin to 10 mg or less.</b> Atorvastatin preferred (mainly hepatic metabolism, little effect from kidney function).`
@@ -6382,7 +6658,7 @@ function upd(){
       ?`<div style="margin-top:8px;padding:7px 11px;background:#f8f7f5;border-radius:8px;border-left:3px solid #b4b2a9">
             <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">${nE} risk enhancer(s) identified — prescribing intensity already determined ${primRisk>=10?'by PREVENT high risk (≥10%)':'by a risk-independent indication'}</div>
             <div style="font-size:12.5px;color:#5f5e5a;line-height:1.6">${primRisk>=10
-              ? `PREVENT-ASCVD ${primRisk.toFixed(1)}% meets the high-risk threshold (≥10%), which determined the prescribing intensity; a risk-independent statin indication (${absNames.join('; ')}) is also present.`
+              ? `PREVENT-ASCVD ${rf(primRisk)}% meets the high-risk threshold (≥10%), which determined the prescribing intensity; a risk-independent statin indication (${absNames.join('; ')}) is also present.`
               : `A risk-independent statin indication (${absNames.join('; ')}) applies, so statin therapy is recommended regardless of PREVENT risk.`} Risk enhancers are not further used in determining intensity and are shown for reference.</div>
           </div>`
       : upgraded
@@ -6415,7 +6691,8 @@ function upd(){
 
   // Stepwise flow — current/on-treatment LDL if present, otherwise baseline LDL
   // Pass dispLdlTgt as targetOverride: ensures the lipid table target matches the stepwise flow target
-  g('swFlow').innerHTML=makeFlow(acc,preventCat,currentLdl,ascvd,vhr,onStatin,ldl,dispLdlTgt);
+  // If on-treatment LDL-C is not measured, show the flow starting from the pre-treatment value (effect of the current statin cannot be reflected)
+  g('swFlow').innerHTML=makeFlow(acc,preventCat,ldlUnk?ldl:currentLdl,ascvd,vhr,onStatin&&!ldlUnk,ldl,dispLdlTgt);
   window.__nndAbs=!!anyAbs; try{ updateNNT(prevAscvd,ascvd,vhr,acc); }catch(e){ console.warn('NNT error:',e); }
 
   // EMR copy summary
@@ -6430,8 +6707,8 @@ function upd(){
       if(ttlTxt) return ttlTxt;
       return label.textContent.replace(/Details\s*▾/g,'').trim().replace(/\s+/g,' ');
     }).filter(Boolean);
-    if(ckdEnh) activeEnhLabels.push('CKD (eGFR 15–59, age under 40 — risk enhancer)');
-    g('emrSummary').value=makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt, acc, onStatin, currentTg, absInds, anyAbs, carotidOverride, activeEnhLabels, ckdActive:(ckdAbs||ckdEnh), egfr, ascvd, vhr});
+    if(ckdEnh) activeEnhLabels.push('CKD (eGFR <60, non-dialysis, age under 40 — risk enhancer)');
+    g('emrSummary').value=makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl:(ldlUnk?null:currentLdl), dispLdlTgt, acc, onStatin, currentTg, absInds, anyAbs, carotidOverride, activeEnhLabels, ckdActive:(ckdAbs||ckdEnh), egfr, ascvd, vhr});
     // On a statin: report both the pre-treatment baseline (incl. back-calculated values) and on-treatment risk
     if(onStatin && !ascvd){
       const _el=g('emrSummary').value.split('\n');
@@ -6439,7 +6716,7 @@ function upd(){
       if(_el.length && _el[0].indexOf('• Per PREVENT 2023, the 10-year')===0){
         _el[0]=_el[0].replace('Per PREVENT 2023, the 10-year ASCVD risk','Per PREVENT 2023, the pre-treatment baseline 10-year ASCVD risk')+_bc;
         if(hasPostRisk && txPrevAscvd!=null)
-          _el.splice(1,0,`• On treatment (current lipids, statin use reflected), the 10-year ASCVD risk is ${txPrevAscvd.toFixed(1)}% — risk category remains based on the pre-treatment baseline`);
+          _el.splice(1,0,`• On treatment (current lipids, statin use reflected), the 10-year ASCVD risk is ${rf(txPrevAscvd)}% — risk category remains based on the pre-treatment baseline`);
         g('emrSummary').value=_el.join('\n');
       }
     }
@@ -6460,26 +6737,26 @@ function upd(){
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">Age/Sex</th>
         <td style="padding:6px 8px;border:1px solid #ccc">${age} / ${sex==='F'?'F':'M'}</td>
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">PREVENT HF 10-yr risk</th>
-        <td style="padding:6px 8px;border:1px solid #ccc">${prevHf.toFixed(1)}%</td>
+        <td style="padding:6px 8px;border:1px solid #ccc">${hfTxt(prevHf)}</td>
       </tr>
       <tr>
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">Pre-treatment PREVENT 10-yr risk</th>
-        <td style="padding:6px 8px;border:1px solid #ccc">${prev.toFixed(1)}% (Total CVD) &nbsp;/&nbsp; ${prevAscvd.toFixed(1)}% (ASCVD) &nbsp;/&nbsp; ${prevHf.toFixed(1)}% (HF)</td>
+        <td style="padding:6px 8px;border:1px solid #ccc">${rf(prev)}% (Total CVD) &nbsp;/&nbsp; ${rf(prevAscvd)}% (ASCVD) &nbsp;/&nbsp; ${hfTxt(prevHf)} (HF)</td>
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">Baseline ACC/AHA PREVENT category</th>
         <td style="padding:6px 8px;border:1px solid #ccc;font-weight:600">${preventCat.cat}</td>
       </tr>
-      ${onStatin&&hasPostRisk?`<tr style="background:#f5f5f4"><th style="padding:6px 8px;border:1px solid #ccc;text-align:left">On-treatment PREVENT 10-yr risk</th><td colspan="3" style="padding:6px 8px;border:1px solid #ccc">${txPrev.toFixed(1)}% (Total CVD) / ${txPrevAscvd.toFixed(1)}% (ASCVD) / ${txPrevHf.toFixed(1)}% (HF) — reflects current control status, not a reclassification</td></tr>`:''}
+      ${onStatin&&hasPostRisk?`<tr style="background:#f5f5f4"><th style="padding:6px 8px;border:1px solid #ccc;text-align:left">On-treatment PREVENT 10-yr risk</th><td colspan="3" style="padding:6px 8px;border:1px solid #ccc">${rf(txPrev)}% (Total CVD) / ${rf(txPrevAscvd)}% (ASCVD) / ${hfTxt(txPrevHf)} (HF) — reflects current control status, not a reclassification</td></tr>`:''}
       <tr style="background:#f5f5f4">
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">LDL-C pre-treatment / current / target</th>
-        <td style="padding:6px 8px;border:1px solid #ccc">${ldl} / ${currentLdl} / ${dispLdlTgt!=null?`&lt;${dispLdlTgt} mg/dL`:'No established target (individual judgment)'}</td>
+        <td style="padding:6px 8px;border:1px solid #ccc">${ldl} / ${ldlUnk?'Not measured':currentLdl} / ${dispLdlTgt!=null?`&lt;${dispLdlTgt} mg/dL`:'No established target (individual judgment)'}</td>
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">Non-HDL-C pre-treatment / current / target</th>
-        <td style="padding:6px 8px;border:1px solid #ccc">${nonHDL} / ${currentNonHDL} / ${dispNhTgt!=null?`&lt;${dispNhTgt} mg/dL`:'No established target (individual judgment)'}</td>
+        <td style="padding:6px 8px;border:1px solid #ccc">${nonHDL} / ${nhUnk?'Not measured':currentNonHDL} / ${dispNhTgt!=null?`&lt;${dispNhTgt} mg/dL`:'No established target (individual judgment)'}</td>
       </tr>
       <tr>
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">ApoB (${apoBLabel}) pre-treatment / current / target</th>
-        <td style="padding:6px 8px;border:1px solid #ccc">${apob_meas!==null?apoBDisplay:'~'+apoBDisplay} / ${currentApoBLabel==='measured'?currentApoBDisplay:'~'+currentApoBDisplay} / ${dispAbTgt!=null?`&lt;${dispAbTgt} mg/dL`:(acc&&acc.noAb?'Not specified (2026 Figure 13)':'No established target (individual judgment)')}</td>
+        <td style="padding:6px 8px;border:1px solid #ccc">${apob_meas!==null?apoBDisplay:'~'+apoBDisplay} / ${apoBUnk?'Not measured':(currentApoBLabel==='measured'?currentApoBDisplay:'~'+currentApoBDisplay)} / ${dispAbTgt!=null?`&lt;${dispAbTgt} mg/dL`:abTgNotApplicable?'Not applicable (primary prevention: optional goal when TG 150–499)':(acc&&acc.noAb?'Not specified (2026 Figure 13)':'No established target (individual judgment)')}</td>
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">eGFR / current TG</th>
-        <td style="padding:6px 8px;border:1px solid #ccc">${egfr} / ${currentTg} mg/dL</td>
+        <td style="padding:6px 8px;border:1px solid #ccc">${egfr} / ${tgUnk?'Not measured':currentTg+' mg/dL'}</td>
       </tr>
       <tr style="background:#f5f5f4">
         <th style="padding:6px 8px;border:1px solid #ccc;text-align:left">Recommendation intensity (ACC/AHA)</th>
@@ -6489,6 +6766,7 @@ function upd(){
     </table>
     <div style="font-size:11.5px;color:#888;margin-top:8px">※ On-treatment risk is for checking residual/on-treatment risk, not for reclassifying to a lower baseline risk category. Final prescribing decisions rest with the treating clinician.</div>
   `;
+  window.__resultValid=true;   // screen, EMR and print summary are all written from the current inputs
 }
 
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',upd));
@@ -6499,7 +6777,7 @@ function renderAbsIndsDefault(){
     {key:'ascvd', label:'Prior ASCVD (secondary prevention)',         sub:'MI · stroke · TIA · ACS · coronary revascularization · peripheral artery disease, etc.'},
     {key:'ldl190',label:'LDL-C ≥190 / non-HDL-C ≥220 / apoB ≥140 mg/dL (severe hypercholesterolemia / FH suspected)', sub:'Excess cumulative LDL exposure; familial hypercholesterolemia must be ruled out'},
     {key:'cac',   label:'CAC ≥100 / ≥1000 — sufficient condition for statin therapy', sub:'2026 ACC/AHA Section 4.2.7: sufficient condition to initiate statin therapy regardless of PREVENT risk'},
-    {key:'ckd',   label:'CKD (eGFR 15–59) + age ≥ 40', sub:'Traditional risk equations underestimate risk in CKD; dialysis patients require separate judgment'},
+    {key:'ckd',   label:'CKD (eGFR <60, non-dialysis) + age ≥ 40', sub:'Traditional risk equations underestimate risk in CKD; dialysis patients require separate judgment'},
     {key:'dm',    label:'Diabetes (age 40–75)',                 sub:'Moderate-intensity statin regardless of LDL-C and PREVENT (COR 1)'},
     {key:'hiv',   label:'HIV (stable cART, age 40–75)',         sub:'REPRIEVE trial: pitavastatin 4 mg → MACE reduced 35%'},
   ];
@@ -6737,7 +7015,8 @@ function updateStatinHint(){
     const ldlRaw = g('ldl').value;
     const tgRaw = g('tg').value;
     const sbpRaw = g('sbp').value;
-    const baselineComplete = ageRaw && sexVal && tcRaw && hdlRaw && ldlRaw && tgRaw && sbpRaw;
+    const egfrRaw = g('egfr').value;
+    const baselineComplete = ageRaw && sexVal && tcRaw && hdlRaw && ldlRaw && tgRaw && sbpRaw && egfrRaw;
     g('statinBaselineHint').style.display = baselineComplete ? 'none' : 'block';
   } else {
     g('statinBaselineHint').style.display = 'none';
@@ -6745,7 +7024,7 @@ function updateStatinHint(){
 }
 g('onStatin').addEventListener('change', updateStatinHint);
 // Also auto-refresh hint when baseline info is entered
-['age','tc','hdl','ldl','tg','sbp'].forEach(id=>{
+['age','tc','hdl','ldl','tg','sbp','egfr'].forEach(id=>{
   g(id)?.addEventListener('input', updateStatinHint);
 });
 document.querySelectorAll('input[name=sex]').forEach(el=>el.addEventListener('change', updateStatinHint));
@@ -6901,16 +7180,35 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
   if(!badge||!summary) return;
 
   var riskPct, rrrPct, riskLabel, statinLabel, isSecondary=false;
+  // Maintenance dialysis: trials in dialysis patients (4D · AURORA, SHARP dialysis subgroup) showed no cardiovascular benefit, so general NNTs (PREVENT or secondary-prevention RCT) do not apply
+  if(g('dialysis') && g('dialysis').checked){
+    badge.textContent='NNT —'; badge.style.background='#c9b4e8';
+    summary.innerHTML='<div style="font-size:12.5px;color:#5f5e5a;margin-top:6px;line-height:1.6">Individual NNT not calculated — maintenance dialysis: trials in dialysis patients (4D · AURORA, SHARP dialysis subgroup) did not show a reduction in cardiovascular events with statins, so PREVENT-based or general secondary-prevention NNTs cannot be applied.</div>';
+    if(btnWrap) btnWrap.style.display='none';
+    return;
+  }
   if(ascvd){
     isSecondary=true;
-    if(vhr){ riskPct=40; riskLabel='Very-high-risk secondary prevention (~40%)'; }
-    else   { riskPct=25; riskLabel='High-risk secondary prevention (~25%)'; }
+    if(vhr){ riskPct=40; riskLabel='Very-high-risk secondary prevention (~40%, assumed RCT control-arm event rate)'; }
+    else   { riskPct=25; riskLabel='High-risk secondary prevention (~25%, assumed RCT control-arm event rate)'; }
     rrrPct=35; statinLabel='High-intensity statin';
   } else {
+    // Not eligible for PREVENT (outside age 30–79, severe hypercholesterolemia / HeFH): no PREVENT-based individual NNT
+    var _age=parseFloat(g('age')&&g('age').value);
+    var _naWhy = (_age<30||_age>=80) ? 'outside the PREVENT age range (30–79)' : (sevHC(parseFloat(g('ldl').value)).length ? (sevHCNum(parseFloat(g('ldl').value)).length?'severe hypercholesterolemia':'confirmed HeFH')+' — PREVENT does not apply' : '');
+    if(_naWhy){
+      badge.textContent='NNT —'; badge.style.background='#c9b4e8';
+      summary.innerHTML='<div style="font-size:12.5px;color:#5f5e5a;margin-top:6px;line-height:1.6">Individual NNT not calculated — '+_naWhy+'. Treatment follows the risk-independent pathway.'
+        +((_age>=80)?'<br><span style="font-size:11.5px;color:#888780">In older adults also weigh life expectancy, frailty, polypharmacy and time to benefit.</span>':'')+'</div>';
+      if(btnWrap) btnWrap.style.display='none';
+      return;
+    }
     riskPct=prevAscvd||0;
-    riskLabel=riskPct.toFixed(1)+'% (PREVENT 2023)';
-    if(acc&&acc.c==='hi'){ rrrPct=35; statinLabel='High-intensity statin'; }
-    else                  { rrrPct=25; statinLabel='Moderate-intensity statin'; }
+    riskLabel=rf(riskPct)+'% (PREVENT 2023)';
+    var _bl=parseFloat(g('ldl')&&g('ldl').value);
+    if(acc&&acc.c==='hi'){ rrrPct=statinRRR(_bl,true);  statinLabel='High-intensity statin'; }
+    else                  { rrrPct=statinRRR(_bl,false); statinLabel='Moderate-intensity statin'; }
+    rrrPct=Math.round(rrrPct*10)/10;
   }
 
   if(!riskPct) return;
@@ -6925,11 +7223,12 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
   var dispNNT=hasAdj?adjNNT:baseNNT;
 
   var col,interp,interpBg;
-  if(dispNNT<=12)      {col='#534ab7';interpBg='#eeedfe';interp='Highly effective — strongly recommended';}
-  else if(dispNNT<=25) {col='#0f6e56';interpBg='#e1f5ee';interp='Clearly effective — Class I';}
-  else if(dispNNT<=50) {col='#3b6d11';interpBg='#eaf3de';interp='Effective — Class IIa range';}
-  else if(dispNNT<=100){col='#854f0b';interpBg='#faeeda';interp='Consider conditionally — if risk enhancers present';}
-  else                 {col='#888780';interpBg='#f1efe8';interp='Low treatment effect — lifestyle modification first';}
+  // NNT bands describe only the size of the absolute benefit — the class of recommendation (COR) is set by the guideline risk bands and indications, not by NNT
+  if(dispNNT<=12)      {col='#534ab7';interpBg='#eeedfe';interp='Very large absolute benefit';}
+  else if(dispNNT<=25) {col='#0f6e56';interpBg='#e1f5ee';interp='Large absolute benefit';}
+  else if(dispNNT<=50) {col='#3b6d11';interpBg='#eaf3de';interp='Moderate absolute benefit';}
+  else if(dispNNT<=100){col='#854f0b';interpBg='#faeeda';interp='Small absolute benefit';}
+  else                 {col='#888780';interpBg='#f1efe8';interp='Very small absolute benefit';}
 
   badge.textContent='NNT '+(hasAdj?adjNNT+'*':baseNNT);
   badge.style.background=col;
@@ -6937,7 +7236,7 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
   /* NNT box */
   var nntBox=
     '<div style="flex:0 0 auto;min-width:92px;background:#f3eeff;border:1px solid #c9b4e8;border-radius:9px;padding:10px 12px;text-align:center">'
-    +'<div style="font-size:11.5px;color:#888780;font-weight:600;margin-bottom:1px">PREVENT baseline NNT <span style="font-weight:400">(10-year)</span></div>'
+    +'<div style="font-size:11.5px;color:#888780;font-weight:600;margin-bottom:1px">'+(isSecondary?'Secondary-prevention NNT':'PREVENT baseline NNT')+' <span style="font-weight:400">(10-year, estimate)</span></div>'
     +'<div style="font-size:28px;font-weight:800;color:#888780;line-height:1;letter-spacing:-1px">'+baseNNT+'</div>'
     +(hasAdj
       ?'<div style="height:1px;background:#c9b4e8;margin:6px 0 5px"></div>'
@@ -6964,7 +7263,10 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
   summary.innerHTML='<div style="display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:6px">'+nntBox+infoBox+'</div>';
 
   /* ── 2026 ACC/AHA Figure 4: NNT-benefit vs NND (10-year, primary prevention) ── */
-  if(!isSecondary){
+  if(!isSecondary && g('dm') && g('dm').checked){
+    summary.innerHTML+='<div style="margin-top:8px;padding:8px 10px;background:#faf9f6;border:1px solid #e2e0db;border-radius:8px;font-size:12px;color:#5f5e5a">The Figure 4 benefit–harm comparison (NNT vs new-onset diabetes NND) <b>does not apply to patients who already have diabetes</b>.</div>';
+  }
+  else if(!isSecondary){
     var intolOn=!!(g('statinIntol')&&g('statinIntol').checked);
     var rows=[{k:'mo',lab:'Moderate intensity',rrr:35,nnd:100,thr:3},{k:'hi',lab:'High intensity',rrr:45,nnd:33,thr:7}];
     var curHi = acc && acc.c==='hi';
@@ -6973,23 +7275,24 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
       var nntF=Math.round(1/(riskPct/100*r.rrr/100));
       var ratio=r.nnd/nntF;
       var v,vc;
-      if(ratio>=1.1){v='Net benefit';vc='#3b6d11';}
-      else if(ratio>=0.9){v='Borderline';vc='#854f0b';}
-      else {v='Harm predominates';vc='#a32d2d';}
+      // Event counts only — ASCVD events and new-onset diabetes differ in clinical importance, so this is not a 'net benefit' verdict
+      if(ratio>=1.1){v='ASCVD prevented > new diabetes';vc='#3b6d11';}
+      else if(ratio>=0.9){v='Similar event counts';vc='#854f0b';}
+      else {v='New diabetes > ASCVD prevented';vc='#a32d2d';}
       var cur = curBoth || (r.k==='hi'?curHi:!curHi);
       return '<tr style="'+(cur?'background:#f3eeff;font-weight:700':'')+'">'
         +'<td style="padding:3px 6px">'+r.lab+(cur?' ◀':'')+'</td>'
         +'<td style="padding:3px 6px;text-align:center">'+nntF+'</td>'
         +'<td style="padding:3px 6px;text-align:center">'+r.nnd+'</td>'
         +'<td style="padding:3px 6px;text-align:center">'+ratio.toFixed(1)+'</td>'
-        +'<td style="padding:3px 6px;color:'+vc+'">'+v+' <span style="font-weight:400;color:#888780">(crossover ≥'+r.thr+'%)</span></td></tr>';
+        +'<td style="padding:3px 6px;color:'+vc+'">'+v+' <span style="font-weight:400;color:#888780">(crossover ~'+r.thr+'%)</span></td></tr>';
     }).join('');
     summary.innerHTML+='<div style="margin-top:8px;padding:8px 10px;background:#faf9f6;border:1px solid #e2e0db;border-radius:8px">'
-      +'<div style="font-size:12px;font-weight:700;color:#5f5e5a;margin-bottom:4px">Benefit-harm comparison per Figure 4 (10-year, PREVENT '+riskPct.toFixed(1)+'%)'+(window.__nndAbs?' <span style="color:#a32d2d">(risk-independent indication present — for reference)</span>':'')+'</div>'
+      +'<div style="font-size:12px;font-weight:700;color:#5f5e5a;margin-bottom:4px">Benefit-harm comparison per Figure 4 (10-year, PREVENT '+rf(riskPct)+'%)'+(window.__nndAbs?' <span style="color:#a32d2d">(risk-independent indication present — for reference)</span>':'')+'</div>'
       +'<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:12px;color:#1a1a18;width:100%">'
       +'<tr style="color:#888780;font-size:11px"><th style="text-align:left;padding:2px 6px">Statin intensity</th><th style="padding:2px 6px">NNT</th><th style="padding:2px 6px">NND</th><th style="padding:2px 6px">NND/NNT</th><th style="text-align:left;padding:2px 6px">adjudicated</th></tr>'
       +trs+'</table></div>'
-      +'<div class="expl" style="font-size:11px;color:#5f5e5a;margin-top:4px;line-height:1.5">NNT: PREVENT 10-year risk × Figure 4 RRR (moderate 35%, high intensity 45%). NND: number treated for 10 years for one new case of diabetes. NND/NNT = ASCVD events prevented per case of diabetes (&gt;1 means net benefit). Assumptions differ from the basic NNT above (CTT RRR 25/35%), so numbers may differ.</div>'
+      +'<div class="expl" style="font-size:11px;color:#5f5e5a;margin-top:4px;line-height:1.5">NNT: PREVENT 10-year risk × Figure 4 RRR (moderate 35%, high intensity 45%). NND: number treated for 10 years for one new case of diabetes. NND/NNT = ASCVD events prevented per new case of diabetes — <b>an event-count comparison only</b>; ASCVD events (death, MI, stroke) and new-onset diabetes differ in clinical importance, so it is not by itself a net-benefit verdict. Assumptions differ from the basic NNT above (baseline-LDL-linked CTT RRR), so numbers may differ.</div>'
       +(intolOn?'<div style="font-size:11px;color:#6b4fa0;margin-top:3px">※ Statin intolerance — statin NND does not apply to nonstatin therapy</div>':'')
       +'</div>';
   }
@@ -7036,7 +7339,7 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
     }).join('');
     var note=isSecondary
       ?'Secondary-prevention baseline risk (ⓘ estimate): based on event rates in the PROVE-IT, TNT and LIPID RCTs. Not an official guideline band.'
-      :'PREVENT 2023 individual 10-year risk × CTT meta-analysis RRR applied.';
+      :'PREVENT 2023 individual 10-year risk × baseline-LDL-linked RRR (CTT: RR 0.78 per 1 mmol/L LDL-C; assumes 35% reduction for moderate and 50% for high intensity).';
     detailBody.innerHTML=
       '<div style="height:1px;background:#e2e0db;margin:0 0 10px"></div>'
       +'<div style="font-size:11.5px;font-weight:600;color:#5f5e5a;margin-bottom:6px">Comparison with reference NNT by risk category</div>'
@@ -7068,7 +7371,7 @@ function clearAllInputs(){
    'prsCheck','enhCkm','enhInflam','enhHiv','enhLpa','enhHsCRP',
    'enhTg175','enhLdl160','abiCheck','carotidPlaque','cacMain',
    'cac0','cac1to99','cacCheck','cac300','cac1000','cacNgMild','cacNgMod',
-   'dmEnhDur','dmEnhAlb','dmEnhEgfr','dmEnhRet','dmEnhNeu','dmEnhAbi','dmMultiRF','tgNonfasting','tgPersist','fcsDx','statinIntol','heFH'].forEach(function(id){
+   'dmEnhDur','dmEnhAlb','dmEnhEgfr','dmEnhRet','dmEnhNeu','dmEnhAbi','dmMultiRF','tgNonfasting','tgPersist','fcsDx','statinIntol','heFH','dialysis','maxTolStatin'].forEach(function(id){
     var el=document.getElementById(id);
     if(el){ el.dataset.autoChecked='false'; }
     if(el && el.checked){ el.checked=false; el.dispatchEvent(new Event('change')); }
@@ -7219,7 +7522,7 @@ function buildNNTChart(el){
         ctx.setLineDash([]);
         ctx.fillStyle='#e24b4a';
         ctx.font='600 10px sans-serif';
-        ctx.fillText('NNT = 50 threshold', ca.right-88, y50-4);
+        ctx.fillText('NNT = 50 reference', ca.right-88, y50-4);
         ctx.restore();
       }
     }]
