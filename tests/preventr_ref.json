@@ -1,0 +1,92 @@
+[
+ {
+  "name": "Base",
+  "sex": "female",
+  "args": {},
+  "exp": {
+   "10yr_total_cvd": 0.147,
+   "10yr_ascvd": 0.092,
+   "10yr_heart_failure": 0.081,
+   "30yr_total_cvd": 0.53,
+   "30yr_ascvd": 0.354,
+   "30yr_heart_failure": 0.39
+  }
+ },
+ {
+  "name": "HbA1c",
+  "sex": "female",
+  "args": {
+   "hba1c": "9.2"
+  },
+  "exp": {
+   "10yr_total_cvd": 0.181,
+   "10yr_ascvd": 0.112,
+   "10yr_heart_failure": 0.106,
+   "30yr_total_cvd": 0.557,
+   "30yr_ascvd": 0.378,
+   "30yr_heart_failure": 0.433
+  }
+ },
+ {
+  "name": "UACR",
+  "sex": "female",
+  "args": {
+   "uacr": "92"
+  },
+  "exp": {
+   "10yr_total_cvd": 0.181,
+   "10yr_ascvd": 0.111,
+   "10yr_heart_failure": 0.105,
+   "30yr_total_cvd": 0.565,
+   "30yr_ascvd": 0.381,
+   "30yr_heart_failure": 0.437
+  }
+ },
+ {
+  "name": "Base",
+  "sex": "male",
+  "args": {
+   "sex": "male"
+  },
+  "exp": {
+   "10yr_total_cvd": 0.163,
+   "10yr_ascvd": 0.102,
+   "10yr_heart_failure": 0.106,
+   "30yr_total_cvd": 0.514,
+   "30yr_ascvd": 0.349,
+   "30yr_heart_failure": 0.424
+  }
+ },
+ {
+  "name": "HbA1c",
+  "sex": "male",
+  "args": {
+   "sex": "male",
+   "hba1c": "9.2"
+  },
+  "exp": {
+   "10yr_total_cvd": 0.185,
+   "10yr_ascvd": 0.117,
+   "10yr_heart_failure": 0.124,
+   "30yr_total_cvd": 0.525,
+   "30yr_ascvd": 0.36,
+   "30yr_heart_failure": 0.442
+  }
+ },
+ {
+  "name": "UACR",
+  "sex": "male",
+  "args": {
+   "sex": "male",
+   "uacr": "92"
+  },
+  "exp": {
+   "10yr_total_cvd": 0.195,
+   "10yr_ascvd": 0.123,
+   "10yr_heart_failure": 0.13,
+   "30yr_total_cvd": 0.535,
+   "30yr_ascvd": 0.368,
+   "30yr_heart_failure": 0.448
+  }
+ }
+]
