@@ -3294,7 +3294,7 @@ function switchRRTab(idx){
         <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;background:#639922;color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">✓</span>
           <span style="font-weight:700;font-size:14.5px">고위험 1차예방 (≥10%)</span>
-          <span class="badge" style="background:#eaf3de;color:#27500a;border:1px solid #97c459">명확히 효과적</span>
+          <span class="badge" style="background:#eaf3de;color:#27500a;border:1px solid #97c459">고강도 권고</span>
           <span style="margin-left:auto;font-size:13.5px;color:#888780">NNT ≈ 24</span>
         </div>
         <div style="font-size:12.5px;color:#5f5e5a;padding-left:23px">고강도 스타틴 권고(COR 1). 목표 LDL-C ≥50% 감소 · &lt;70 mg/dL(COR 2a).</div>
@@ -4238,7 +4238,7 @@ const PREVENT_COEFS = {
 
 function preventOdds(z) { return Math.exp(z) / (1 + Math.exp(z)); }
 function preventDot(a,b) { return a.reduce((s, x, i) => s + x*b[i], 0); }
-function preventCholToMmol(x) { return x / 38.67; }
+function preventCholToMmol(x) { return x * 0.02586; } // AHA PREVENT 공식 환산계수 (mg/dL × 0.02586)
 function preventFeatureVector(v, model) {
   const age = (v.age - 55) / 10;
   const age2 = age * age;
@@ -4689,7 +4689,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   function rdot(num,clr){return`<div class="sw-dot" style="background:${clr};color:#fff">${num}</div>`;}
   function rbox(num,name,drugs,ldlVal,active,dim,note){
     const cls=dim?'sw-box dim':active?'sw-box active':'sw-box';
-    const rc=ldlVal<=tgt?'#3b6d11':'#a32d2d';
+    const rc=ldlVal<tgt?'#3b6d11':'#a32d2d';
     const dotc=dim?'#d0cec8':active?'#1a1a18':'#888780';
     return `<div class="sw-row">
       <div class="sw-left">${rdot(num,dotc)}<div class="sw-line"></div></div>
@@ -4697,7 +4697,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
         <div class="sw-step">Step ${num}</div>
         <div class="sw-name">${name}</div>
         <div class="sw-drugs">${drugs}</div>
-        <div class="sw-result" style="color:${rc}">예상 LDL: ~${ldlVal} mg/dL ${ldlVal<=tgt?'✓ 목표 달성':('↑ 목표 '+tgt+' 미달')}</div>
+        <div class="sw-result" style="color:${rc}">예상 LDL: ~${ldlVal} mg/dL ${ldlVal<tgt?'✓ 목표 달성':('↑ 목표 '+tgt+' 미달')}</div>
         ${note?`<div class="nb info" style="margin-top:4px;font-size:11.5px">${note}</div>`:''}
       </div>
     </div>`;
@@ -4705,7 +4705,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   function rboxtop(num,name,drugs,ldlVal,active,dim,note=''){
     // last item (no line below)
     const cls=dim?'sw-box dim':active?'sw-box active':'sw-box';
-    const rc=ldlVal<=tgt?'#3b6d11':'#a32d2d';
+    const rc=ldlVal<tgt?'#3b6d11':'#a32d2d';
     const dotc=dim?'#d0cec8':active?'#1a1a18':'#888780';
     return `<div class="sw-row">
       <div class="sw-left">${rdot(num,dotc)}</div>
@@ -4713,7 +4713,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
         <div class="sw-step">Step ${num}</div>
         <div class="sw-name">${name}</div>
         <div class="sw-drugs">${drugs}</div>
-        <div class="sw-result" style="color:${rc}">예상 LDL: ~${ldlVal} mg/dL ${ldlVal<=tgt?'✓ 목표 달성':('↑ 목표 '+tgt+' 미달')}</div>
+        <div class="sw-result" style="color:${rc}">예상 LDL: ~${ldlVal} mg/dL ${ldlVal<tgt?'✓ 목표 달성':('↑ 목표 '+tgt+' 미달')}</div>
         ${note?`<div class="nb info" style="margin-top:4px;font-size:11.5px">${note}</div>`:''}
       </div>
     </div>`;
@@ -4745,13 +4745,13 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   let html=`<div style="font-size:12.5px;color:#888780;margin-bottom:10px">
     <b style="color:#1a1a18">LDL 목표: &lt;${tgt} mg/dL</b>${acc.pct?` &nbsp;·&nbsp; <b style="color:#1a1a18">감소율 목표: ≥${acc.pct}%</b>`:''} &nbsp;·&nbsp; ${onStatin?'현재':'치료 전'} LDL: <b>${ldl} mg/dL</b>
     ${onStatin&&baselineLdl!==null?`&nbsp;·&nbsp; 치료 전 LDL: <b>${baselineLdl} mg/dL</b>`:''}
-    &nbsp;·&nbsp; 추가 감소 필요량: <b style="color:${ldl>tgt?'#a32d2d':'#3b6d11'}">${Math.max(0,ldl-tgt)} mg/dL</b>
+    &nbsp;·&nbsp; 추가 감소 필요량: <b style="color:${ldl>=tgt?'#a32d2d':'#3b6d11'}">${Math.max(0,ldl-tgt)} mg/dL</b>
   </div><div class="sw">`;
 
   if(acc.intol){
     // 2026 Figure 18 — 스타틴 불내성: 비스타틴 치료가 Step 1
     const vEB=Math.round(ldl*0.82*0.80), vP=Math.round(vEB*0.45), vI=Math.round(vEB*0.52);
-    const n1=ldl>tgt, n2=vEB>tgt;
+    const n1=ldl>=tgt, n2=vEB>=tgt;
     const EB='<b>Ezetimibe</b> 10 mg (~18%) · <b>Bempedoic acid</b> 180 mg (~20%) · 복합제 (~38%)';
     if(acc.intol==='asc'){
       html+=rbox(1,'감량 스타틴(견딜 수 있으면) + bempedoic acid·에제티미브 <span style="font-size:11.5px;font-weight:400;color:#3b6d11">(COR 1)</span>',EB+'<br>감량 스타틴을 쓸 수 있으면 추가 감소 기대',vEB,n1,!n1,'bempedoic acid, 에제티미브, PCSK9 mAb는 단독 또는 병용 가능 — 순서 고정 아님(권고 3).');
@@ -4776,23 +4776,23 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
 
   if(isLifestyle){
     // 저위험/경계위험: Step1=생활습관 → Step2=중등강도 스타틴 → Step3=Ezetimibe → Step4=PCSK9
-    const needStatin=s1ldl>tgt;
+    const needStatin=s1ldl>=tgt;
     const _intolChk=!!document.getElementById('statinIntol')?.checked;
     html+=rbox(2,'중등강도 스타틴 시작',
       'Atorvastatin 10–20 mg &nbsp;|&nbsp; Rosuvastatin 5–10 mg<br>LDL 감소 ~35% (중등강도 기준)',
       statinLdlForLifestyle,needStatin,!needStatin,
       '생활습관 교정 후 목표 미달성 시 스타틴 추가. 위험증강인자 재평가 및 환자 공동 결정(shared decision-making) 후 시작.'+(_intolChk?'<br><span style="color:#6b4fa0;font-weight:600">▸ 스타틴 불내성: 스타틴 대신 에제티미브·bempedoic acid 등 비스타틴 치료로 대체 — PREVENT &lt;3%는 Figure 18 적용 대상이 아니므로 개별 판단</span>':''));
-    const needEze=statinLdlForLifestyle>tgt;
+    const needEze=statinLdlForLifestyle>=tgt;
     html+=rbox(3,'Ezetimibe 추가 (스타틴 기반)',
       'Ezetimibe (Zetia®) 10 mg 1회/일<br>추가 LDL 감소 ~15–20% (스타틴 후 add-on)',
       afterEze,needEze,!needEze,_intolChk?'<span style="color:#6b4fa0">▸ 스타틴 불내성: 스타틴 없이 단독 또는 bempedoic acid와 병용</span>':'');
-    const needPCSK9=afterEze>tgt;
+    const needPCSK9=afterEze>=tgt;
     html+=rboxtop(4,'PCSK9 억제제 또는 Bempedoic acid',
       `<b>PCSK9 mAb</b> (LDL ~55% 추가 감소): Evolocumab (Repatha®) / Alirocumab (Praluent®)<br><b>Bempedoic acid</b> (LDL ~20% 추가 감소${isPrimaryPrev?', PCSK9 mAb와 동등 선택지':', 스타틴 불내성 시 대안'}): 180 mg/일 ± Ezetimibe 복합제`,
       afterPCSK9,needPCSK9,!needPCSK9,pcsk9Note);
   } else if(acc.dmPath){
     // 당뇨병 알고리즘: 스타틴 후 목표 미달 시 에제티미브 또는 PCSK9 mAb (동등 선택지, COR 2b)
-    const needAdd=s1ldl>tgt;
+    const needAdd=s1ldl>=tgt;
     const afterP=Math.round(startLdl*0.45);
     html+=rbox(2,'에제티미브 또는 PCSK9 mAb 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(동등 선택지, COR 2b)</span>',
       `<b>Ezetimibe</b> 10 mg/일 (추가 LDL ~15–20% 감소, 예상 ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab 140 mg Q2W / Alirocumab 75–150 mg Q2W (추가 LDL ~55% 감소, 예상 ~${afterP} mg/dL)`,
@@ -4803,44 +4803,44 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     }
   } else if(acc.secPath==='vhr'){
     // 2026 Figure 11 — 초고위험: 에제티미브 및/또는 PCSK9 mAb(COR 1) → inclisiran(COR 2a) → bempedoic acid(COR 2a)
-    const need2=s1ldl>tgt;
+    const need2=s1ldl>=tgt;
     const afterPonly=Math.round(startLdl*0.45);
-    const val2 = afterEze<=tgt ? afterEze : afterPCSK9;
+    const val2 = afterEze<tgt ? afterEze : afterPCSK9;
     html+=rbox(2,'에제티미브 및/또는 PCSK9 mAb 추가 <span style="font-size:11.5px;font-weight:400;color:#3b6d11">(COR 1)</span>',
       `<b>Ezetimibe</b> 10 mg/일 (추가 LDL ~15–20% 감소, 예상 ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab 140 mg Q2W / 420 mg QM · Alirocumab 75–150 mg Q2W (추가 LDL ~55% 감소, 단독 예상 ~${afterPonly} mg/dL)<br><b>병용</b> 예상 ~${afterPCSK9} mg/dL`,
       val2,need2,!need2,
       '에제티미브를 먼저 쓸 필요 없이 PCSK9 mAb 단독 또는 병용 가능 — 필요 감소량과 환자 선호에 따라 선택.<br>⚠ 국내 건강보험 PCSK9 급여 기준: FH 또는 ASCVD + 최대내약 스타틴 + Ezetimibe 후 LDL ≥70.');
-    const need3=afterEze>tgt;
+    const need3=afterEze>=tgt;
     html+=rbox(3,'Inclisiran (Leqvio®) <span style="font-size:11.5px;font-weight:400;color:#854f0b">(COR 2a)</span>',
       '284 mg SC: 초회 → 3개월 후 → 이후 6개월마다 (LDL ~48% 감소)<br><span style="font-size:11.5px;color:#854f0b">PCSK9 mAb를 <b>견디지 못하거나 구할 수 없는 경우</b>, 또는 <b>투여 빈도가 적은 쪽을 강하게 선호</b>하는 경우. CV outcome 시험 진행 중 — 2차 선택 PCSK9 억제제.</span>',
       afterIncl,need3,!need3,'');
     const val4=Math.round(val2*0.80);
-    const need4=val2>tgt;
+    const need4=val2>=tgt;
     html+=rboxtop(4,'Bempedoic acid 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(COR 2a)</span>',
       '180 mg/일 (± Ezetimibe 복합제) — 추가 LDL ~20% 감소<br><span style="font-size:11.5px;color:#854f0b">최대내약 스타틴 중 목표 미달 시 에제티미브·PCSK9 mAb와 병용 가능 (스타틴 불내성에 한정되지 않음)</span>',
       val4,need4,!need4,'');
   } else if(acc.secPath==='asc'){
     // 2026 Figure 12 — 비초고위험 ASCVD: 에제티미브, PCSK9 mAb, 또는 bempedoic acid 중 선택(COR 2a)
-    const need2=s1ldl>tgt;
-    const val2 = afterEze<=tgt ? afterEze : afterPCSK9;
+    const need2=s1ldl>=tgt;
+    const val2 = afterEze<tgt ? afterEze : afterPCSK9;
     html+=rbox(2,'에제티미브, PCSK9 mAb, 또는 bempedoic acid 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(선택, COR 2a)</span>',
       `<b>Ezetimibe</b> 10 mg/일 (추가 ~15–20%, 예상 ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab / Alirocumab (추가 ~55%, 에제티미브 병용 시 예상 ~${afterPCSK9} mg/dL)<br><b>Bempedoic acid</b> 180 mg/일 (추가 ~20%, 예상 ~${Math.round(startLdl*0.80)} mg/dL)`,
       val2,need2,!need2,
       '최대내약 스타틴에도 LDL-C &lt;70 / non-HDL-C &lt;100 미달 시, 필요 감소량과 환자 선호에 따라 선택. 임상 판단에 따라 &lt;55 / &lt;85 목표도 합리적(COR 2a).<br>⚠ 국내 건강보험 PCSK9 급여 기준: FH 또는 ASCVD + 최대내약 스타틴 + Ezetimibe 후 LDL ≥70.');
   } else {
     // 중등·고강도 스타틴이 Step1 (또는 현재 스타틴 중)
-    const needEze=s1ldl>tgt;
+    const needEze=s1ldl>=tgt;
     html+=rbox(2,'Ezetimibe 추가 (스타틴 기반)',
       'Ezetimibe (Zetia®) 10 mg 1회/일<br>추가 LDL 감소 ~15–20%',
       afterEze,needEze,!needEze,'');
-    const needPCSK9=afterEze>tgt;
+    const needPCSK9=afterEze>=tgt;
     // Inclisiran: ASCVD, VHR, 또는 FH(LDL≥190) 케이스에 Step 4 표시
     const showInclisiran = ascvd || vhr || isFH;
     html+=rbox(3,'PCSK9 억제제 또는 Bempedoic acid',
       `<b>PCSK9 mAb</b> (LDL ~55% 추가 감소): Evolocumab (Repatha®) 140 mg SC Q2W / 420 mg QM &nbsp;|&nbsp; Alirocumab (Praluent®) 75–150 mg SC Q2W<br><b>Bempedoic acid</b> (LDL ~20% 추가 감소${isPrimaryPrev?', PCSK9 mAb와 동등 선택지':', 스타틴 불내성 시 대안'}): 180 mg/일 ± Ezetimibe 복합제`,
       afterPCSK9,needPCSK9,!needPCSK9,pcsk9Note);
     if(showInclisiran){
-      const needIncl=afterEze>tgt;
+      const needIncl=afterEze>=tgt;
       html+=rboxtop(4,'Inclisiran (Leqvio®) — siRNA PCSK9 억제제 <span style="font-size:11.5px;font-weight:400;color:#a32d2d">※ CV outcome 근거 확립 전</span>',
         '284 mg SC: 초회 → 3개월 후 → 이후 6개월마다<br>LDL 감소 ~48% (스타틴 기준), 연 2회 투여로 순응도 우수<br><span style="font-size:11.5px;color:#a32d2d;font-weight:600">⚠ 2026 ACC/AHA Class 2a: LDL 감소는 입증됐으나 심혈관 사건 감소(hard outcome) 근거는 임상시험 진행 중 — PCSK9 mAb와 동등하게 권고되지 않음. PCSK9 mAb 사용 불가 또는 선호 시 선택적 고려.</span>',
         afterIncl,needIncl,!needIncl,'');
@@ -4874,7 +4874,8 @@ function colorBar(bar,v){
 }
 function statusCell(val,tgt){
   if(val===null||tgt===null) return '';
-  return val<=tgt?`<span class="met">달성 ✓</span>`:`<span class="unmet">+${Math.round(val-tgt)}</span>`;
+  // 목표는 '미만'(<) 기준 — 목표값과 같으면 미달성(경계값)
+  return val<tgt?`<span class="met">달성 ✓</span>`:(val===tgt?`<span class="unmet">경계값 (미만 필요)</span>`:`<span class="unmet">+${Math.round(val-tgt)}</span>`);
 }
 function statusHdlCell(val,sex){
   if(val===null||!Number.isFinite(Number(val))) return '';
@@ -4933,7 +4934,7 @@ function statinSentence(acc, stSent){
 }
 function addonSentence(currentLdl, target, acc, onStatin){
   if(target===null || !Number.isFinite(Number(target))) return 'LDL-C 목표는 개별 임상 상황에 따라 설정';
-  if(Number(currentLdl)<=Number(target)){
+  if(Number(currentLdl)<Number(target)){
     return onStatin
       ? '목표 LDL-C를 달성하여 현재 치료를 유지하며 주기적 추적 관찰을 권고'
       : (acc && (acc.c==='hi'||acc.c==='mo') && !acc.dmPath && !acc.secPath
@@ -5043,7 +5044,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     if(!onStatin) return `${rec} 스타틴 치료를 ${verb}`;
     const rank={'저강도':1,'중등강도':2,'고강도':3};
     const need = rec==='고강도'?3:2;               // 중등~고강도는 중등강도 이상이면 충족
-    const atGoal = Number.isFinite(Number(dispLdlTgt)) && Number(currentLdl)<=Number(dispLdlTgt);
+    const atGoal = Number.isFinite(Number(dispLdlTgt)) && Number(currentLdl)<Number(dispLdlTgt);
     if(curInt && rank[curInt]<need){
       return atGoal
         ? `권고 강도는 ${rec}이나 목표 LDL-C를 달성하여 현재 ${curInt} 스타틴 치료를 계속`
@@ -5318,7 +5319,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     dmEnhLine=`당뇨병 특이 위험증가 인자(2026 ACC/AHA Table 17) ${dmLabs.length}개 확인: ${dmLabs.join('; ')} — 당뇨병 20–39세에서 이 인자로 인해 권고가 건강행동 상담에서 중등강도 스타틴 고려(COR 2b)로 변경됨`;
   }
   const atGoalPre = !onStatin && !ascvd && (acc.c==='hi'||acc.c==='mo') && !acc.dmPath && !acc.secPath
-    && dispLdlTgt!=null && Number(ldl)<=Number(dispLdlTgt);
+    && dispLdlTgt!=null && Number(ldl)<Number(dispLdlTgt);
   const statinText = atGoalPre
     ? statinSentence(acc, (r)=>`위험도 기준으로는 ${r} 스타틴 적응증에 해당`)
     : statinSentence(acc, stSent);
@@ -6027,7 +6028,8 @@ function upd(){
   // (ASCVD·LDL≥190은 accRec에서 이미 처리됨; CKD·CAC는 미처리)
   if(!ascvd && !ldl190Abs){
     // CKD (eGFR 15–59 + 나이≥40): accRec가 저위험 생활습관 교정을 반환하는 경우
-    if(ckdAbs && (!acc.ldlTgt || acc.ldlTgt > 100)){
+    // 경계위험 '공동 의사결정'(c:'no', 목표 <100)·저위험(c:'lo')도 보정 대상 — CKD 3–4기 40–75세는 위험도 무관 적응증
+    if(ckdAbs && (!acc.ldlTgt || acc.ldlTgt > 100 || acc.c==='no' || acc.c==='lo')){
       if(ldl<100){
         acc={c:'no',l:'목표 LDL 달성 (투약 전)',ind:'CKD (eGFR 15–59) + 나이≥40세 — 치료 전 LDL 이미 목표 이하',
              d:[],
@@ -6115,8 +6117,8 @@ function upd(){
 
     // HIV (안정 cART, 40–75세): 위험도 무관 중등강도 스타틴 (2026 Class I)
     if(hivAbs){
-      if(!acc.ldlTgt || acc.ldlTgt > 100){
-        // HIV가 단독으로 처방을 결정하는 경우
+      if(!acc.ldlTgt || acc.ldlTgt > 100 || acc.c==='no' || acc.c==='lo'){
+        // HIV가 단독으로 처방을 결정하는 경우 (경계위험 공동 의사결정 포함)
         if(ldl<100){
           acc={c:'no',l:'목표 LDL 달성 (투약 전)',ind:'HIV (안정 cART, 40–75세) — 치료 전 LDL 이미 목표 이하',
                d:[],
@@ -6382,7 +6384,7 @@ function upd(){
 
   g('accRecOut').innerHTML=recHTML(acc,'ACC/AHA · PREVENT 기반 — baseline 위험도 기준');
   // 치료 전 LDL-C가 이미 목표 미만인 1차 예방: 위험도 기반 적응증이지만 절대 이득이 작음 → CPR 재분류·공동 의사결정 안내
-  if(!onStatin && !ascvd && !anyAbs && (acc.c==='mo'||acc.c==='hi') && !acc.dmPath && dispLdlTgt!=null && ldl<=dispLdlTgt){
+  if(!onStatin && !ascvd && !anyAbs && (acc.c==='mo'||acc.c==='hi') && !acc.dmPath && dispLdlTgt!=null && ldl<dispLdlTgt){
     const _hi=acc.c==='hi', _rrr=statinRRR(ldl,_hi), _nnt=Math.round(1/(primRisk/100*_rrr/100));
     g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#faeeda;border-radius:8px;border-left:4px solid #ef9f27">
       <div style="font-size:12.5px;font-weight:700;color:#854f0b;margin-bottom:4px">▲ 치료 전 LDL-C ${ldl} mg/dL — 이미 목표 &lt;${dispLdlTgt} mg/dL 미만</div>
@@ -6427,8 +6429,8 @@ function upd(){
       g('accRecOut').innerHTML+=`<div class="nb warn">현재 스타틴 치료 중: 기저 위험군은 <b>${preventCat.cat}</b>입니다. 현재 LDL-C ${currentLdl} mg/dL — 이 상태에서는 확립된 LDL-C 목표치가 없어 달성/미달성 판정을 하지 않습니다. 유지 여부는 신장내과와 개별 상담하십시오.</div>`;
     } else {
       const ldlGap=Math.max(0,Math.round(currentLdl-dispLdlTgt));
-      const controlClass=currentLdl<=dispLdlTgt?'suc':'warn';
-      g('accRecOut').innerHTML+=`<div class="nb ${controlClass}">현재 스타틴 치료 중: 기저 위험군은 <b>${preventCat.cat}</b>으로 유지합니다. 현재 LDL-C ${currentLdl} mg/dL, 목표 &lt;${dispLdlTgt} mg/dL ${currentLdl<=dispLdlTgt?'달성':'미달성: 추가 감소 필요 '+ldlGap+' mg/dL'}.</div>`;
+      const controlClass=currentLdl<dispLdlTgt?'suc':'warn';
+      g('accRecOut').innerHTML+=`<div class="nb ${controlClass}">현재 스타틴 치료 중: 기저 위험군은 <b>${preventCat.cat}</b>으로 유지합니다. 현재 LDL-C ${currentLdl} mg/dL, 목표 &lt;${dispLdlTgt} mg/dL ${currentLdl<dispLdlTgt?'달성':'미달성: 추가 감소 필요 '+ldlGap+' mg/dL'}.</div>`;
     }
   }
   {
@@ -7036,11 +7038,12 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
   var dispNNT=hasAdj?adjNNT:baseNNT;
 
   var col,interp,interpBg;
-  if(dispNNT<=12)      {col='#534ab7';interpBg='#eeedfe';interp='매우 효과적 — 강력 권고';}
-  else if(dispNNT<=25) {col='#0f6e56';interpBg='#e1f5ee';interp='명확히 효과적 — Class I';}
-  else if(dispNNT<=50) {col='#3b6d11';interpBg='#eaf3de';interp='효과적 — Class IIa 범위';}
-  else if(dispNNT<=100){col='#854f0b';interpBg='#faeeda';interp='조건부 고려 — 위험증강인자 동반 시';}
-  else                 {col='#888780';interpBg='#f1efe8';interp='치료 효과 낮음 — 생활습관 교정 우선';}
+  // NNT 구간은 절대 이득의 크기만 서술함 — 권고 등급(COR)은 NNT가 아니라 지침의 위험 구간·적응증으로 결정됨
+  if(dispNNT<=12)      {col='#534ab7';interpBg='#eeedfe';interp='절대 이득 매우 큼';}
+  else if(dispNNT<=25) {col='#0f6e56';interpBg='#e1f5ee';interp='절대 이득 큼';}
+  else if(dispNNT<=50) {col='#3b6d11';interpBg='#eaf3de';interp='절대 이득 중간';}
+  else if(dispNNT<=100){col='#854f0b';interpBg='#faeeda';interp='절대 이득 작음';}
+  else                 {col='#888780';interpBg='#f1efe8';interp='절대 이득 매우 작음';}
 
   badge.textContent='NNT '+(hasAdj?adjNNT+'*':baseNNT);
   badge.style.background=col;
