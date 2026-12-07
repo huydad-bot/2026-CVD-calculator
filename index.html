@@ -5564,8 +5564,18 @@ function exportInputDataToExcel(){
 
 
 function noValidResultMsg(){
-  const m='유효한 결과가 없어 출력하지 않았습니다 — 필수 입력 누락 또는 입력 오류를 확인하세요.';
-  ['copyStatus','copyStatusTop'].forEach(id=>{const e=g(id); if(e){ e.style.display='block'; e.className='nb warn'; e.textContent=m; }});
+  // 결과가 없을 때 버튼을 눌러도 아무 반응이 없어 보이지 않도록, 이유를 알림창으로 바로 보여 주고 첫 빈칸으로 이동
+  const lab={age:'나이',tc:'총콜레스테롤',hdl:'HDL-C',ldl:'LDL-C',tg:'TG',sbp:'수축기혈압',egfr:'eGFR'};
+  const miss=Object.keys(lab).filter(id=>{const e=g(id); return !e||String(e.value).trim()==='';});
+  if(!document.querySelector('input[name=sex]:checked')) miss.unshift('sex');
+  let err=[]; try{ err=validateInputs().err||[]; }catch(e){}
+  let m='유효한 결과가 없어 출력하지 않았습니다.';
+  if(miss.length) m+='\n\n입력되지 않은 필수 항목: '+miss.map(k=>k==='sex'?'성별':lab[k]).join(', ');
+  if(err.length) m+='\n\n입력 오류:\n· '+err.join('\n· ');
+  if(!miss.length && !err.length) m+=' 입력값을 확인해 주세요.';
+  ['copyStatus','copyStatusTop'].forEach(id=>{const e=g(id); if(e){ e.style.display='block'; e.className='nb warn'; e.textContent=m.replace(/\n+/g,' '); }});
+  alert(m);
+  const first=miss.find(k=>k!=='sex'); if(first && g(first)){ try{ g(first).scrollIntoView({block:'center'}); g(first).focus(); }catch(e){} }
 }
 function printResults(){
   upd();
