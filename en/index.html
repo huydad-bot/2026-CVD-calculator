@@ -5564,8 +5564,18 @@ function exportInputDataToExcel(){
 
 
 function noValidResultMsg(){
-  const m='No valid result to output — check for missing required inputs or invalid values.';
-  ['copyStatus','copyStatusTop'].forEach(id=>{const e=g(id); if(e){ e.style.display='block'; e.className='nb warn'; e.textContent=m; }});
+  // Show the reason right away (instead of a message far down the page) and jump to the first empty field
+  const lab={age:'Age',tc:'Total cholesterol',hdl:'HDL-C',ldl:'LDL-C',tg:'TG',sbp:'Systolic BP',egfr:'eGFR'};
+  const miss=Object.keys(lab).filter(id=>{const e=g(id); return !e||String(e.value).trim()==='';});
+  if(!document.querySelector('input[name=sex]:checked')) miss.unshift('sex');
+  let err=[]; try{ err=validateInputs().err||[]; }catch(e){}
+  let m='No valid result to output.';
+  if(miss.length) m+='\n\nMissing required inputs: '+miss.map(k=>k==='sex'?'Sex':lab[k]).join(', ');
+  if(err.length) m+='\n\nInput errors:\n· '+err.join('\n· ');
+  if(!miss.length && !err.length) m+=' Please check the inputs.';
+  ['copyStatus','copyStatusTop'].forEach(id=>{const e=g(id); if(e){ e.style.display='block'; e.className='nb warn'; e.textContent=m.replace(/\n+/g,' '); }});
+  alert(m);
+  const first=miss.find(k=>k!=='sex'); if(first && g(first)){ try{ g(first).scrollIntoView({block:'center'}); g(first).focus(); }catch(e){} }
 }
 function printResults(){
   upd();
