@@ -4153,6 +4153,14 @@ function setViewMode(mode){
       el.style.display = (id === 'cardCprBanner') ? 'grid' : '';
     }
   });
+  // 상세 사용에서는 '위험 증가 인자'·'Subclinical ASCVD 지표'를 펼친 상태로 보여 줌
+  // (간단 사용에서는 카드 자체가 숨겨지므로 접힘 상태를 유지)
+  if(!simple){
+    [['riskEnhancerBody','riskEnhancerArrow'],['subclinAscvdBody','subclinAscvdArrow']].forEach(function(pair){
+      const bd=document.getElementById(pair[0]), ar=document.getElementById(pair[1]);
+      if(bd && bd.style.display==='none'){ bd.style.display='block'; if(ar) ar.textContent='▼'; }
+    });
+  }
   // 라디오 버튼 배경색 토글
   const sl = document.getElementById('modeSimpleLabel');
   const dl = document.getElementById('modeDetailLabel');
