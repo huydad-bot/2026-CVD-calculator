@@ -315,6 +315,9 @@ body.mode-simple .detail-only{display:none !important}
 .case-it:hover{background:#f0f6fc}
 .case-t{font-size:13px;font-weight:700;color:#1a1a18;line-height:1.45}
 .case-n{font-size:11.5px;color:#5f5e5a;margin-top:2px;line-height:1.5}
+.case-md{display:inline-block;margin-right:5px;padding:0 5px;border-radius:4px;font-size:10.5px;font-weight:700;vertical-align:1px}
+.case-md.s{background:#e8eef5;color:#185fa5}
+.case-md.d{background:#f3eafc;color:#6b3fa0}
 #caseNow{display:none;margin-top:7px;padding:8px 12px;border:1px solid #cfe0f2;border-left:3px solid #185fa5;border-radius:8px;background:#f4f8fc;font-size:12.5px;color:#1a1a18;line-height:1.6}
 #caseNow b{color:#185fa5}
 #caseNow .cx{float:right;cursor:pointer;color:#888780;font-size:15px;line-height:1;margin-left:8px}
@@ -6081,7 +6084,7 @@ function upd(){
   const cacActive=!!((g('cacCheck')&&g('cacCheck').checked)||cac300Active); // CAC ≥100 또는 ≥75 백분위 (100–299 + 300–999 공통 처리)
   const cacNgMildActive=!!(g('cacNgMild')&&g('cacNgMild').checked); // Nongated CT 우연 발견 — 경도
   const cacNgModActive=!!(g('cacNgMod')&&g('cacNgMod').checked);    // Nongated CT 우연 발견 — 중등도~고도
-  const cac0Active=g('cac0')&&g('cac0').checked;  // CAC = 0 — 스타틴 유예 근거 (COR 2a, 유예 시 3–7년 후 재검)
+  const cac0Active=g('cac0')&&g('cac0').checked;  // CAC = 0 — 10년 스타틴 유예 근거 (COR 2a)
   const cac1to99Active=g('cac1to99')&&g('cac1to99').checked;  // CAC 1–99 — 전용 override 있음 (COR 2a)
   const cac1000Active=g('cac1000')&&g('cac1000').checked;     // CAC ≥1000
   const anyCAC=cac1to99Active||cacActive||cac1000Active||cacNgMildActive||cacNgModActive;
@@ -6671,7 +6674,7 @@ function upd(){
     g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#fcebeb;border-radius:8px;border-left:4px solid #a32d2d">
       <div style="font-size:12.5px;font-weight:700;color:#a32d2d;margin-bottom:4px">▲ CAC ≥100 확인 — 스타틴 치료의 충분조건</div>
       <div style="font-size:13.5px;color:#1a1a18;line-height:1.6">CAC ≥100 또는 ≥75 백분위는 무증상 죽상경화반의 객관적 증거로, <b>2026 ACC/AHA 가이드라인은 이를 "compelling reason to initiate statin therapy"로 명시</b>합니다. PREVENT 위험도 계산 결과에 구속되지 않고 스타틴 시작을 적극 권고합니다.</div>
-      <div style="font-size:11.5px;color:#a32d2d;margin-top:5px;line-height:1.5">※ 다른 위험증가 인자와 달리 CAC ≥100은 단독으로 치료 결정의 근거가 됩니다.<br>※ CAC = 0이면 경계·중간위험에서 스타틴 유예가 합리적이며 3–7년 후 재검을 고려합니다 (반대 논리).</div>
+      <div style="font-size:11.5px;color:#a32d2d;margin-top:5px;line-height:1.5">※ 다른 위험증가 인자와 달리 CAC ≥100은 단독으로 치료 결정의 근거가 됩니다.<br>※ CAC = 0이면 경계·중간위험에서 스타틴 10년 유예가 합리적 (반대 논리).</div>
     </div>`;
   }
   if(g('carotidPlaque')&&g('carotidPlaque').checked&&!ascvd&&primRisk>=3){
@@ -7705,9 +7708,50 @@ function caseReset(){
 }
 function caseFire(el,types){ (types||['input','change']).forEach(function(t){
   try{ el.dispatchEvent(new Event(t,{bubbles:true})); }catch(e){} }); }
+/* 간단 사용에서 숨겨지는 입력을 쓰는 증례인지 판정 */
+var CASE_SIMPLE_HIDDEN=['cardCprBanner','cardCprSubtitle','cardApobPrecision','cardRiskEnhancer','cardAbsInd',
+  'cardSubclinAscvd','cardSpecialStatin','cardStatinDDI','cardNntLeft','cardNnhLeft','cardFaq',
+  'cardLipidParam','cardNntRight','cardReference','cardPreventCategory'];
+function caseHiddenIds(c){
+  var ids=[]; CASE_NUM_IDS.forEach(function(k){ if(c.v[k]!=null) ids.push(k); });
+  (c.v.chk||[]).forEach(function(k){ ids.push(k); });
+  if(c.v.cac){ ids.push('cacMain'); ids.push(c.v.cac); }
+  return ids.filter(function(id){
+    var e=document.getElementById(id); if(!e) return false;
+    if(e.closest('.detail-only')) return true;
+    for(var j=0;j<CASE_SIMPLE_HIDDEN.length;j++){
+      var r=document.getElementById(CASE_SIMPLE_HIDDEN[j]);
+      if(r && r.contains(e)) return true;
+    }
+    return false;
+  });
+}
+var CASE_LABEL_FIX={cacMain:'CAC 점수',cac0:'CAC 점수',cac1to99:'CAC 점수',cacCheck:'CAC 점수',
+  cac300:'CAC 점수',cac1000:'CAC 점수',carotidPlaque:'경동맥 플라크',statinIntol:'스타틴 불내성',
+  heFH:'HeFH 확진',enhLpa:'Lp(a) 상승',enhHsCRP:'hs-CRP 상승',enhFamHx:'조기 ASCVD 가족력',
+  dmEnhDur:'당뇨 이환 10년↑',dmEnhAlb:'알부민뇨',uacr:'UACR',hba1c:'HbA1c',apob:'apoB'};
+function caseFieldLabel(id){
+  if(CASE_LABEL_FIX[id]) return CASE_LABEL_FIX[id];
+  var e=document.getElementById(id); if(!e) return id;
+  var l=e.closest('label')||e.closest('.field');
+  var t=l?(l.innerText||'').replace(/\s+/g,' ').trim():'';
+  t=(t||id).slice(0,18).replace(/[\s(·,]+$/,'');
+  return t;
+}
+function caseHiddenLabels(hid){
+  var out=[]; hid.forEach(function(id){var L=caseFieldLabel(id); if(out.indexOf(L)<0) out.push(L);});
+  return out;
+}
 function applyCase(i){
   var c=NNH_CASES[i]; if(!c) return;
   var v=c.v;
+  /* 간단 사용에서 가려지는 입력이 있으면 먼저 상세 사용으로 전환 */
+  var hid=caseHiddenIds(c), switched=false;
+  if(hid.length && document.body.classList.contains('mode-simple')){
+    var r=document.querySelector('input[name=viewMode][value=detail]');
+    if(r){ r.checked=true; }
+    try{ setViewMode('detail'); switched=true; }catch(e){}
+  }
   caseReset();
   CASE_NUM_IDS.forEach(function(id){
     if(v[id]==null) return;
@@ -7732,7 +7776,10 @@ function applyCase(i){
   if(box){
     box.style.display='block';
     box.innerHTML='<span class="cx" onclick="document.getElementById(\'caseNow\').style.display=\'none\'" title="닫기">&times;</span>'+
-      '<b>예시 증례</b> · '+c.g+' — <b>'+c.t+'</b><br>'+c.n+
+      '<b>예시 증례</b> · '+c.g+' — <b>'+c.t+'</b>'+
+      (hid.length
+        ? ' <span class="case-md d">상세 사용</span><br><span style="color:#6b3fa0">간단 사용에서는 가려지는 입력이 있어 <b>상세 사용</b>'+(switched?'으로 전환했습니다':'가 필요합니다')+' — '+caseHiddenLabels(hid).join(' · ')+'</span><br>'
+        : ' <span class="case-md s">간단 사용</span><br>')+c.n+
       '<br><span style="color:#6f6e6a;font-size:11.5px">학습용 가상 수치입니다. 실제 환자 값으로 바꿔 쓰십시오. 지우려면 상단 ↺ 새 환자.</span>';
   }
   var tgt=document.getElementById('riskBadge')||document.getElementById('age');
@@ -7740,11 +7787,15 @@ function applyCase(i){
 }
 function buildCaseDrop(){
   var d=document.getElementById('caseDrop'); if(!d) return;
-  var h='<div class="case-head">6대 관리군·위험도별 <b>'+NNH_CASES.length+'개</b> — 고르면 아래 입력이 채워집니다</div>';
+  var h='<div class="case-head">6대 관리군·위험도별 <b>'+NNH_CASES.length+'개</b> — 고르면 아래 입력이 채워집니다<br>'
+    +'<span class="case-md s">간단</span>은 간단 사용에서 그대로 보이고, <span class="case-md d">상세</span>는 간단 사용에서 가려지는 입력(위험증강인자·CAC·스타틴 불내성 등)을 쓰므로 <b>자동으로 상세 사용으로 전환</b>됩니다.</div>';
   var cur=null;
   NNH_CASES.forEach(function(c,i){
     if(c.g!==cur){ cur=c.g; h+='<div class="case-grp">'+c.g+'</div>'; }
-    h+='<div class="case-it" onclick="applyCase('+i+')"><div class="case-t">'+c.t+'</div><div class="case-n">'+c.n+'</div></div>';
+    var nd=caseHiddenIds(c).length;
+    h+='<div class="case-it" onclick="applyCase('+i+')"><div class="case-t">'
+      +'<span class="case-md '+(nd?'d">상세':'s">간단')+'</span>'+c.t+'</div>'
+      +'<div class="case-n">'+c.n+'</div></div>';
   });
   d.innerHTML=h;
 }
