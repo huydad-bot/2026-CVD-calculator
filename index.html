@@ -299,6 +299,30 @@ body.mode-simple #cprIIbBox { display: none !important; }
 body.mode-simple .detail-only{display:none !important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+#caseBtn{display:inline-flex;align-items:center;gap:5px;padding:0 11px;border:1px solid #d0cec8;border-radius:7px;background:#fff;color:#5f5e5a;font-size:13.5px;font-weight:600;line-height:1.5;cursor:pointer;font-family:inherit;height:100%;box-sizing:border-box;transition:background .12s;-webkit-appearance:none;white-space:nowrap;flex-shrink:0}
+#caseBtn:hover{background:#f4f3f0}
+#caseBtn.on{background:#185fa5;border-color:#185fa5;color:#fff}
+#caseBtn .cnum{font-size:11px;font-weight:700;opacity:.75}
+#caseWrap{position:relative;display:flex;height:100%}
+#caseDrop{display:none;position:absolute;top:calc(100% + 5px);right:0;width:420px;max-width:92vw;background:#fff;border:1px solid #d0cec8;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.16);z-index:9100;max-height:420px;overflow-y:auto}
+#caseDrop.open{display:block}
+.case-head{padding:9px 13px 7px;font-size:12.5px;color:#5f5e5a;background:#f8f7f5;border-bottom:1px solid #eceae3;line-height:1.5}
+.case-grp{padding:7px 13px 4px;font-size:11.5px;font-weight:800;color:#185fa5;background:#f4f8fc;border-top:1px solid #e6eef6;letter-spacing:.01em}
+.case-it{padding:8px 13px;cursor:pointer;border-bottom:1px solid #f1efe8;transition:background .1s}
+.case-it:last-child{border-bottom:none}
+.case-it:hover{background:#f0f6fc}
+.case-t{font-size:13px;font-weight:700;color:#1a1a18;line-height:1.45}
+.case-n{font-size:11.5px;color:#5f5e5a;margin-top:2px;line-height:1.5}
+#caseNow{display:none;margin-top:7px;padding:8px 12px;border:1px solid #cfe0f2;border-left:3px solid #185fa5;border-radius:8px;background:#f4f8fc;font-size:12.5px;color:#1a1a18;line-height:1.6}
+#caseNow b{color:#185fa5}
+#caseNow .cx{float:right;cursor:pointer;color:#888780;font-size:15px;line-height:1;margin-left:8px}
+@media(max-width:760px){#caseBtn{padding:0 7px;font-size:12.5px}#caseBtn .cnum{display:none}#caseDrop{width:min(420px,94vw)}}
+body.compact-mode #caseNow{display:block!important}
+body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!important}
+@media print{#caseBtn,#caseDrop,#caseNow{display:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -351,8 +375,17 @@ body.mode-simple .detail-only{display:none !important}
           <div id="glossaryDropdown"></div>
         </div>
         <span id="glossaryCountBadge" style="display:inline-flex;align-items:center;height:100%;font-size:12.5px;color:#5f5e5a;flex-shrink:0"></span>
+        <div id="caseWrap">
+          <button type="button" id="caseBtn" onclick="toggleCaseDrop(event)" title="예시 증례를 고르면 아래 입력이 자동으로 채워집니다">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            예시 증례 <span class="cnum">25</span>
+          </button>
+          <div id="caseDrop"></div>
+        </div>
+        
       </div>
     </div>
+    <div id="caseNow" class="no-print"></div>
   </div>
 
   <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0" class="no-print">
@@ -2604,7 +2637,7 @@ function switchRRTab(idx){
       <div class="cac-opt" data-cac="cac0"
         style="padding:7px 9px;border:1px solid #a8cf8a;border-radius:7px;cursor:pointer;background:#fff;transition:all .12s;margin-bottom:5px">
         <div style="font-size:13.5px;font-weight:700;color:#1a1a18">CAC = 0</div>
-        <div style="font-size:11.5px;color:#3b6d11;margin-top:2px;line-height:1.45">10년 스타틴 유예 합리적(COR 2a)</div>
+        <div style="font-size:11.5px;color:#3b6d11;margin-top:2px;line-height:1.45">스타틴 유예 합리적 · 3–7년 후 재검(COR 2a)</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
         <div class="cac-opt" data-cac="cac1to99"
@@ -2643,7 +2676,7 @@ function switchRRTab(idx){
       </div>
     </div>
     <div class="nb info" style="margin-top:5px;font-size:11.5px">※ CAC=0은 검사에서 석회화가 전혀 없다고 확인된 경우 선택 — 경계·중간위험에서 스타틴 시작을 유예할 근거가 됩니다(단, 조기 ASCVD 가족력이 강하면 이 유예의 신뢰도가 낮아짐). 고위험(≥10%)·당뇨·CKD·ASCVD 기왕력 등 다른 확정 적응증이 있으면 CAC=0으로도 치료가 면제되지 않습니다.</div>
-    <div class="nb suc" style="margin-top:5px">※ CAC 검사 적응증: PREVENT 중간위험(5–&lt;10%) 또는 일부 경계위험(3–&lt;5%)일 때만 CAC 검사가 권고됨(저위험군은 검사 불필요).<br>CAC&gt;0 확인 시 치료 시작은 권고(COR 1). CAC 1–99·&lt;75백분위는 중등도 강도·LDL&lt;100이 합리적(COR 2a) — "그냥 참고 인자"가 아니라 검사 후에는 위험도와 무관하게 적용되는 전용 권고입니다. CAC=0이면 10년 유예가 합리적.</div>
+    <div class="nb suc" style="margin-top:5px">※ CAC 검사 적응증: PREVENT 중간위험(5–&lt;10%) 또는 일부 경계위험(3–&lt;5%)일 때만 CAC 검사가 권고됨(저위험군은 검사 불필요).<br>CAC&gt;0 확인 시 치료 시작은 권고(COR 1). CAC 1–99·&lt;75백분위는 중등도 강도·LDL&lt;100이 합리적(COR 2a) — "그냥 참고 인자"가 아니라 검사 후에는 위험도와 무관하게 적용되는 전용 권고입니다. CAC=0이면 스타틴 유예가 합리적이며, 유예 시 3–7년 후 CAC 재검을 고려합니다(당뇨·현재 흡연·FH·LDL≥190·강한 조기 ASCVD 가족력은 예외 — CAC=0으로 de-risk 되지 않음).</div>
     </div><!-- /subclinAscvdBody -->
   </div>
 
@@ -4439,8 +4472,12 @@ function sevHCNum(ldl){
   const tc=v('tc'), hdl=v('hdl'), apob=v('apob');
   const nh=(!isNaN(tc)&&!isNaN(hdl))?Math.round(tc-hdl):null;
   const r=[];
+  // 카일로미크론혈증(FCS 진단 또는 TG ≥1,000)에서는 비HDL-C가 카일로미크론으로 부풀려져
+  // 중증 고콜레스테롤혈증·FH의 지표가 되지 못함 → 비HDL-C 기준만 적용하지 않음 (LDL·apoB 기준은 유지)
+  const _tgv=v('tg'), _fcs=!!document.getElementById('fcsDx')?.checked;
+  const chylo = _fcs || (!isNaN(_tgv) && _tgv>=1000);
   if(!isNaN(ldl)&&ldl>=190) r.push(`LDL-C ${ldl}`);
-  if(nh!==null&&nh>=220) r.push(`non-HDL-C ${nh}`);
+  if(nh!==null&&nh>=220&&!chylo) r.push(`non-HDL-C ${nh}`);
   if(!isNaN(apob)&&apob>=140) r.push(`apoB ${apob}`);
   return r;
 }
@@ -5147,7 +5184,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     }
     if(riskPct > 0){
       const arr = (riskPct/100) * (rrrPct/100);
-      const nntVal = Math.round(1/arr);
+      const nntVal = Math.ceil(1/arr);   // NNT는 올림
       // 기존 당뇨병: 통합 NNH에서 신규 당뇨(NODM) ARD 제외 — 중등 2.2−0.48=1.72% → ≈58, 고강도 3.5−1.72=1.78% → ≈56
       const nnhVal = dm ? (highIntensity ? 56 : 58) : (highIntensity ? 29 : 45);
       nntLine = `참고 : NNT ≈ ${nntVal}${ascvd?'':` (기저 LDL ${ldl} mg/dL 연동 RRR ${rrrPct.toFixed(0)}%)`}, NNH ≈ ${nnhVal} (RCT 기반 통합·이상반응 ARD 합산 추정, 약리적 근육증상 포함${dm?', 기존 당뇨병이므로 신규 당뇨 제외':''}) (${highIntensity?'고강도':'중등강도'} 스타틴, NNT 10년·NNH 4년 기준 추정치 — 기간이 달라 직접 비교하지 않음${ascvd?'; 2차 예방 NNT는 RCT 대조군 사건률 가정':''})`;
@@ -5373,7 +5410,7 @@ function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt
     const basis30 = preventCat && preventCat.basis ? preventCat.basis : '';
     const r30str = basis30.match(/30년\s*([\d.]+)%/);
     const r30disp = r30str ? r30str[1]+'%' : acc.r30val ? parseFloat(acc.r30val).toFixed(1)+'%' : '≥10%';
-    const nnt10 = Math.round(1/(prevAscvd/100*0.25));
+    const nnt10 = Math.ceil(1/(prevAscvd/100*0.25));
     const riskPrefix = ageOutOfRange
       ? ageRangeNote
       : `PREVENT 2023 기준 10년 ASCVD risk는 ${rf(prevAscvd)}%로 저위험(<3%)에 해당함`;
@@ -6044,7 +6081,7 @@ function upd(){
   const cacActive=!!((g('cacCheck')&&g('cacCheck').checked)||cac300Active); // CAC ≥100 또는 ≥75 백분위 (100–299 + 300–999 공통 처리)
   const cacNgMildActive=!!(g('cacNgMild')&&g('cacNgMild').checked); // Nongated CT 우연 발견 — 경도
   const cacNgModActive=!!(g('cacNgMod')&&g('cacNgMod').checked);    // Nongated CT 우연 발견 — 중등도~고도
-  const cac0Active=g('cac0')&&g('cac0').checked;  // CAC = 0 — 10년 스타틴 유예 근거 (COR 2a)
+  const cac0Active=g('cac0')&&g('cac0').checked;  // CAC = 0 — 스타틴 유예 근거 (COR 2a, 유예 시 3–7년 후 재검)
   const cac1to99Active=g('cac1to99')&&g('cac1to99').checked;  // CAC 1–99 — 전용 override 있음 (COR 2a)
   const cac1000Active=g('cac1000')&&g('cac1000').checked;     // CAC ≥1000
   const anyCAC=cac1to99Active||cacActive||cac1000Active||cacNgMildActive||cacNgModActive;
@@ -6239,7 +6276,8 @@ function upd(){
     // 원문: "the absence of CAC may not be that reassuring in those with multiple first-degree relatives with premature ASCVD"
     // → 조기 ASCVD 가족력이 있으면 이 유예 근거의 신뢰도가 낮아지므로 자동 다운그레이드하지 않음(경고만 표시)
     // 고위험(≥10%)·당뇨·CKD·HIV 등 다른 위험도 무관 적응증이 이미 있으면 적용하지 않음
-    else if(cac0Active && primRisk < 10 && !dmAbs && !ckdAbs && !hivAbs && (acc.c==='mo' || acc.c==='no' || acc.c==='lo')){
+    // 현재 흡연은 CAC=0으로 de-risk 되지 않음(2026 ACC/AHA) → 유예 경로에서 제외
+    else if(cac0Active && primRisk < 10 && !dmAbs && !ckdAbs && !hivAbs && !(g('smoker')&&g('smoker').checked) && (acc.c==='mo' || acc.c==='no' || acc.c==='lo')){
       const famHxNote = (g('enhFamHx')&&g('enhFamHx').checked) ? ' 다만 조기 ASCVD 가족력이 있어 CAC=0의 재확인(reassurance) 신뢰도가 낮을 수 있습니다 — 임상적 판단하에 결정하십시오.' : '';
       if(g('carotidPlaque')?.checked && primRisk >= 3){
         // CAC=0 + 경동맥 plaque ≥1.5 mm: 가이드라인 명시 권고 없음 — 상충 소견으로 공동 의사결정
@@ -6250,7 +6288,7 @@ function upd(){
       } else
       acc={c:'no',l:'생활습관 교정 (CAC=0)',ind:'CAC = 0 — 경계·중간위험에서 스타틴 유예 합리적 (COR 2a)',
            d:[],
-           n:'CAC=0: 2026 ACC/AHA Section 4.2.3.6에 따라 경계·중간위험군에서 10년간 스타틴 유예가 합리적입니다(COR 2a).'+famHxNote+' 향후 치료 결정이 바뀔 수 있으므로 일정 기간 후 CAC 재검사가 합리적입니다. LDL 목표보다는 생활습관 교정과 주기적 추적 관찰을 우선합니다.',
+           n:'CAC=0: 2026 ACC/AHA Section 4.2.3.6에 따라 경계·중간위험군에서 스타틴 유예가 합리적입니다(COR 2a). <b>유예 시 3–7년 후 CAC 재검</b>을 고려합니다.'+famHxNote+' 향후 치료 결정이 바뀔 수 있으므로 일정 기간 후 CAC 재검사가 합리적입니다. LDL 목표보다는 생활습관 교정과 주기적 추적 관찰을 우선합니다.',
            nt:'suc',ldlTgt:100,nhTgt:130};
     }
     // 경동맥 plaque ≥1.5 mm: ESC/EAS 2025 Class IIa 위험수정인자 — 위험도 상향 재분류 근거
@@ -6549,7 +6587,7 @@ function upd(){
   }
   // 치료 전 LDL-C가 이미 목표 미만인 1차 예방: 위험도 기반 적응증이지만 절대 이득이 작음 → CPR 재분류·공동 의사결정 안내
   if(!onStatin && !ascvd && !anyAbs && (acc.c==='mo'||acc.c==='hi') && !acc.dmPath && dispLdlTgt!=null && ldl<dispLdlTgt){
-    const _hi=acc.c==='hi', _rrr=statinRRR(ldl,_hi), _nnt=Math.round(1/(primRisk/100*_rrr/100));
+    const _hi=acc.c==='hi', _rrr=statinRRR(ldl,_hi), _nnt=Math.ceil(1/(primRisk/100*_rrr/100));
     g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#faeeda;border-radius:8px;border-left:4px solid #ef9f27">
       <div style="font-size:12.5px;font-weight:700;color:#854f0b;margin-bottom:4px">▲ 치료 전 LDL-C ${ldl} mg/dL — 이미 목표 &lt;${dispLdlTgt} mg/dL 미만</div>
       <div style="font-size:13px;color:#1a1a18;line-height:1.65">1차 예방의 스타틴 적응증은 LDL-C가 아니라 <b>위험도</b>로 정하므로 권고 자체는 유지됩니다. 다만 스타틴 이득은 <b>절대 LDL-C 감소량에 비례</b>하므로, 기저 LDL-C가 낮으면 같은 강도로도 이득이 작습니다.<br>
@@ -6589,7 +6627,7 @@ function upd(){
         <div style="font-size:12.5px;font-weight:700;color:#185fa5;margin-bottom:4px">📋 30년 ASCVD ≥10% 시 CPR Class IIb 참고</div>
         <div style="font-size:12.5px;color:#1a1a18;line-height:1.65">
           10년 ASCVD ${rf(primRisk)}%로 <b>저위험</b>이나, 30년 ASCVD <b>${rf(prev30Ascvd)}%</b> — 장기 누적 위험이 확인됩니다.<br>
-          <b>처방 기준은 10년 위험도</b>로 유지하며, NNT(약 ${Math.round(1/(primRisk/100*0.25))}명)를 고려할 때 스타틴 일상 처방의 근거는 부족합니다.<br>
+          <b>처방 기준은 10년 위험도</b>로 유지하며, NNT(약 ${Math.ceil(1/(primRisk/100*0.25))}명)를 고려할 때 스타틴 일상 처방의 근거는 부족합니다.<br>
           다만 <b>생활습관 교정을 적극 강화</b>하고, 환자와 장기 위험도를 공유하는 공동 의사결정을 권고합니다.
         </div>
         <div style="font-size:11.5px;color:#888780;margin-top:5px;line-height:1.5">
@@ -6633,7 +6671,7 @@ function upd(){
     g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#fcebeb;border-radius:8px;border-left:4px solid #a32d2d">
       <div style="font-size:12.5px;font-weight:700;color:#a32d2d;margin-bottom:4px">▲ CAC ≥100 확인 — 스타틴 치료의 충분조건</div>
       <div style="font-size:13.5px;color:#1a1a18;line-height:1.6">CAC ≥100 또는 ≥75 백분위는 무증상 죽상경화반의 객관적 증거로, <b>2026 ACC/AHA 가이드라인은 이를 "compelling reason to initiate statin therapy"로 명시</b>합니다. PREVENT 위험도 계산 결과에 구속되지 않고 스타틴 시작을 적극 권고합니다.</div>
-      <div style="font-size:11.5px;color:#a32d2d;margin-top:5px;line-height:1.5">※ 다른 위험증가 인자와 달리 CAC ≥100은 단독으로 치료 결정의 근거가 됩니다.<br>※ CAC = 0이면 경계·중간위험에서 스타틴 10년 유예가 합리적 (반대 논리).</div>
+      <div style="font-size:11.5px;color:#a32d2d;margin-top:5px;line-height:1.5">※ 다른 위험증가 인자와 달리 CAC ≥100은 단독으로 치료 결정의 근거가 됩니다.<br>※ CAC = 0이면 경계·중간위험에서 스타틴 유예가 합리적이며 3–7년 후 재검을 고려합니다 (반대 논리).</div>
     </div>`;
   }
   if(g('carotidPlaque')&&g('carotidPlaque').checked&&!ascvd&&primRisk>=3){
@@ -7187,6 +7225,8 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
     if(reCount>=3)      { adjMult=1.4; adjLabel='위험증강인자 '+reCount+'개'; adjBasis='추정값'; }
     else if(reCount>=1) { adjMult=1.2; adjLabel='위험증강인자 '+reCount+'개'; adjBasis='추정값'; }
   }
+  // CAC=0은 위험을 낮추는 소견 — 상향 보정 배수를 적용하면 방향이 반대가 되므로 보정 NNT를 쓰지 않음
+  if(g('cac0') && g('cac0').checked){ adjMult=1; adjLabel=''; adjBasis=''; }
   var hasAdj=(adjMult!==1);
   var badge=g('nntBadge'), summary=g('nntSummary'), btnWrap=g('nntBtnWrap'), detailBody=g('nntDetailBody');
   if(!badge||!summary) return;
@@ -7199,12 +7239,26 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
     if(btnWrap) btnWrap.style.display='none';
     return;
   }
+  // 스타틴 불내성으로 비스타틴 경로가 선택된 경우: 스타틴 RRR 기반 NNT·NNH를 적용할 수 없음
+  if(g('statinIntol') && g('statinIntol').checked){
+    badge.textContent='NNT —'; badge.style.background='#c9b4e8';
+    summary.innerHTML='<div style="font-size:12.5px;color:#5f5e5a;margin-top:6px;line-height:1.6">'
+      +'개인 NNT 미산출 — <b>스타틴 불내성</b>으로 비스타틴 치료 경로가 선택되었습니다. '
+      +'여기의 NNT·NNH는 스타틴 RRR(CTT 기반)을 전제로 하므로 적용할 수 없습니다.'
+      +'<br><span style="font-size:11.5px;color:#6f6e6a">실제 선택한 약제(ezetimibe·bempedoic acid·PCSK9 억제제 등)의 임상시험 근거를 별도로 확인하십시오. '
+      +'부분 불내성으로 저용량 스타틴을 유지하는 경우에는 해당 용량의 LDL-C 감소율을 기준으로 따로 추정해야 합니다.</span></div>';
+    if(btnWrap) btnWrap.style.display='none';
+    return;
+  }
   if(ascvd){
     isSecondary=true;
     if(vhr){ riskPct=40; riskLabel='초고위험 2차 예방 (~40%, RCT 대조군 사건률 가정)'; }
     else   { riskPct=25; riskLabel='고위험 2차 예방 (~25%, RCT 대조군 사건률 가정)'; }
     rrrPct=35; statinLabel='고강도 스타틴';
+    // 이미 스타틴 복용 중인 환자에서는 '스타틴 신규 시작'의 NNT이므로 추가 치료의 이득으로 읽으면 안 됨
+    if(g('onStatin')&&g('onStatin').checked) window.__nntOnStatin=true; else window.__nntOnStatin=false;
   } else {
+    window.__nntOnStatin=false;
     // PREVENT 적용 대상이 아니면(30–79세 밖, 중증 고콜레스테롤혈증·HeFH) PREVENT 기반 개인 NNT를 산출하지 않음
     var _age=parseFloat(g('age')&&g('age').value);
     var _naWhy = (_age<30||_age>=80) ? 'PREVENT 적용 연령(30–79세) 밖' : (sevHC(parseFloat(g('ldl').value)).length ? (sevHCNum(parseFloat(g('ldl').value)).length?'중증 고콜레스테롤혈증':'HeFH 확진')+' — PREVENT 적용 대상 아님' : '');
@@ -7220,17 +7274,16 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
     var _bl=parseFloat(g('ldl')&&g('ldl').value);
     if(acc&&acc.c==='hi'){ rrrPct=statinRRR(_bl,true);  statinLabel='고강도 스타틴'; }
     else                  { rrrPct=statinRRR(_bl,false); statinLabel='중등강도 스타틴'; }
-    rrrPct=Math.round(rrrPct*10)/10;
   }
 
   if(!riskPct) return;
 
   /* 기본 / 보정 NNT */
   var baseArr=riskPct/100*rrrPct/100;
-  var baseNNT=Math.round(1/baseArr);
+  var baseNNT=Math.ceil(1/baseArr);   // NNT는 올림이 관례
   var adjRisk=Math.min(riskPct*adjMult,95);
   var adjArr=adjRisk/100*rrrPct/100;
-  var adjNNT=hasAdj?Math.round(1/adjArr):null;
+  var adjNNT=hasAdj?Math.ceil(1/adjArr):null;
   var adjArrPct=hasAdj?(adjArr*100).toFixed(2):null;
   var dispNNT=hasAdj?adjNNT:baseNNT;
 
@@ -7262,7 +7315,7 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
   var infoBox=
     '<div style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:5px;justify-content:center">'
     +'<div style="font-size:12.5px;color:#5f5e5a"><b style="color:#7b5ea7">기저위험</b> '+riskLabel+'</div>'
-    +'<div style="font-size:12.5px;color:#5f5e5a"><b style="color:#7b5ea7">스타틴</b> '+statinLabel+' <span style="color:#888780">(RRR '+rrrPct+'%)</span></div>'
+    +'<div style="font-size:12.5px;color:#5f5e5a"><b style="color:#7b5ea7">스타틴</b> '+statinLabel+' <span style="color:#888780">(RRR '+(Math.round(rrrPct*10)/10)+'%)</span></div>'
     +(hasAdj
       ?'<div style="font-size:12.5px;color:#5f5e5a"><b style="color:#7b5ea7">보정 ARR</b> '+adjArrPct+'% '
        +'<span style="font-size:11.5px;padding:1px 5px;background:#f3eeff;border:1px solid #c9b4e8;border-radius:4px;color:#7b5ea7">'+adjLabel+'</span></div>'
@@ -7273,6 +7326,12 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
     +'</div>';
 
   summary.innerHTML='<div style="display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:6px">'+nntBox+infoBox+'</div>';
+  if(window.__nntOnStatin){
+    summary.innerHTML+='<div style="margin-top:8px;padding:8px 10px;background:#fdf6e8;border:1px solid #e8d9b4;border-left:3px solid #854f0b;border-radius:8px;font-size:12px;color:#5f5e5a;line-height:1.6">'
+      +'<b style="color:#854f0b">해석 주의</b> — 이 NNT는 <b>스타틴을 새로 시작할 때</b>의 추정치입니다(미치료 대조군 사건률 가정). '
+      +'이 환자는 이미 스타틴 복용 중이므로, <b>여기에 ezetimibe·PCSK9 억제제를 추가해 얻는 이득은 이 수치보다 작습니다</b>. '
+      +'추가 치료의 NNT는 현재 LDL-C에서의 추가 강하폭을 기준으로 따로 추정해야 합니다.</div>';
+  }
 
   /* ── 2026 ACC/AHA Figure 4: NNT-benefit vs NND (10년, 1차 예방) ── */
   if(!isSecondary && g('dm') && g('dm').checked){
@@ -7284,7 +7343,7 @@ function updateNNT(prevAscvd, ascvd, vhr, acc){
     var curHi = acc && acc.c==='hi';
     var curBoth = acc && acc.l && /중등~고강도|Moderate-to-high/i.test(acc.l);
     var trs=rows.map(function(r){
-      var nntF=Math.round(1/(riskPct/100*r.rrr/100));
+      var nntF=Math.ceil(1/(riskPct/100*r.rrr/100));
       var ratio=r.nnd/nntF;
       var v,vc;
       // 사건 수 비교일 뿐 — ASCVD 사건과 신규 당뇨의 임상적 중요성이 달라 '순이득' 판정으로 쓰지 않음
@@ -7626,6 +7685,93 @@ function buildNNTChart(el){
   🔸 약물: Thiazide·루프 이뇨제, 경구 에스트로겐, raloxifene, 타목시펜, 클로미펜, 레티노산, 비정형 항정신병 약물 (olanzapine, clozapine 등), 글루코코르티코이드, 면역억제제 (cyclosporin, tacrolimus, sirolimus), HIV PI, L-asparaginase, bexarotene
   </div>
 </div>
+
+<script>
+/* ══════ 예시 증례 (학습용) ══════ */
+var NNH_CASES = [{"g": "1군 · 1차 예방 (PREVENT 위험도별)", "t": "저위험 (<3%) — 생활습관만", "n": "젊고 위험인자가 없는 전형적 저위험. 스타틴 없이 생활습관 교정만.", "v": {"age": 42, "sex": "F", "tc": 175, "hdl": 62, "ldl": 95, "tg": 90, "sbp": 112, "egfr": 98}}, {"g": "1군 · 1차 예방 (PREVENT 위험도별)", "t": "경계위험 (3–<5%) — 조건부 중등강도", "n": "위험증강인자가 있으면 중등강도 스타틴을 고려하는 구간.", "v": {"age": 58, "sex": "F", "tc": 218, "hdl": 48, "ldl": 142, "tg": 140, "sbp": 130, "egfr": 86}}, {"g": "1군 · 1차 예방 (PREVENT 위험도별)", "t": "중간위험 (5–<10%) — 중등강도 권고", "n": "고혈압 치료 중인 중년 남성. 중등강도 스타틴 권고(COR 1).", "v": {"age": 62, "sex": "M", "tc": 235, "hdl": 38, "ldl": 155, "tg": 195, "sbp": 140, "egfr": 80, "ht": 171, "wt": 79, "chk": ["bpTx"]}}, {"g": "1군 · 1차 예방 (PREVENT 위험도별)", "t": "고위험 (≥10%) — 고강도 스타틴", "n": "흡연·고혈압·신기능 저하가 겹친 고위험. LDL 목표 <70.", "v": {"age": 69, "sex": "M", "tc": 248, "hdl": 35, "ldl": 165, "tg": 215, "sbp": 154, "egfr": 62, "ht": 169, "wt": 74, "chk": ["bpTx", "smoker"]}}, {"g": "1군 · 1차 예방 (PREVENT 위험도별)", "t": "중간위험 + 위험증강인자 → 강화", "n": "Lp(a)·조기 CVD 가족력·hsCRP가 겹친 경우. 증강인자가 많다고 고강도가 자동 확정되지는 않고, 공동 의사결정으로 강도를 올린다.", "v": {"age": 60, "sex": "M", "tc": 232, "hdl": 38, "ldl": 150, "tg": 175, "sbp": 138, "egfr": 84, "chk": ["bpTx", "enhLpa", "enhFamHx", "enhHsCRP"]}}, {"g": "1군 · 1차 예방 (PREVENT 위험도별)", "t": "젊은 성인 LDL 165 — 누적 LDL 부담", "n": "10년 위험도는 낮으나 평생 노출량이 커서 조기 치료를 논의하는 예.", "v": {"age": 34, "sex": "M", "tc": 245, "hdl": 46, "ldl": 165, "tg": 120, "sbp": 118, "egfr": 102}}, {"g": "2군 · 중증 고콜레스테롤혈증 (LDL ≥190)", "t": "LDL 218 · 조기 CVD 가족력 → FH 의심", "n": "PREVENT 적용 범위 밖. 위험도와 무관하게 고강도 스타틴. 조기 ASCVD 가족력이 있어 HeFH 임상기준·유전자검사 감별이 필요하다.", "v": {"age": 38, "sex": "F", "tc": 300, "hdl": 55, "ldl": 218, "tg": 135, "sbp": 118, "egfr": 96, "chk": ["enhFamHx"]}}, {"g": "2군 · 중증 고콜레스테롤혈증 (LDL ≥190)", "t": "LDL 196 · 추가 위험인자 없음 → 목표 <100", "n": "중증 고콜레스테롤혈증 중 가장 단순한 형태.", "v": {"age": 52, "sex": "M", "tc": 272, "hdl": 44, "ldl": 196, "tg": 160, "sbp": 126, "egfr": 84}}, {"g": "2군 · 중증 고콜레스테롤혈증 (LDL ≥190)", "t": "HeFH 확진 + CAC 120 → 목표 <70", "n": "FH에 무증상 죽상경화가 겹쳐 목표가 한 단계 내려가는 예.", "v": {"age": 46, "sex": "M", "tc": 285, "hdl": 42, "ldl": 205, "tg": 180, "sbp": 128, "egfr": 90, "chk": ["heFH", "enhFamHx"], "cac": "cacCheck"}}, {"g": "3군 · 당뇨병 (ASCVD 없음)", "t": "당뇨 단독 · 40–75세 → 중등강도", "n": "다른 위험인자가 없는 당뇨. 위험도와 무관하게 중등강도 스타틴 대상.", "v": {"age": 53, "sex": "F", "tc": 205, "hdl": 52, "ldl": 128, "tg": 130, "sbp": 124, "egfr": 92, "hba1c": 7.2, "chk": ["dm"]}}, {"g": "3군 · 당뇨병 (ASCVD 없음)", "t": "당뇨 + 고혈압 + 흡연 → 고강도", "n": "위험인자가 겹쳐 고위험으로 올라가는 당뇨.", "v": {"age": 64, "sex": "M", "tc": 240, "hdl": 36, "ldl": 158, "tg": 205, "sbp": 146, "egfr": 72, "hba1c": 8.4, "ht": 170, "wt": 88, "chk": ["dm", "bpTx", "smoker"]}}, {"g": "3군 · 당뇨병 (ASCVD 없음)", "t": "당뇨 특이 위험증강인자 (알부민뇨·장기 이환)", "n": "이환기간 10년 이상 + 알부민뇨(UACR 180)로 치료를 강화하는 예.", "v": {"age": 49, "sex": "M", "tc": 215, "hdl": 40, "ldl": 135, "tg": 185, "sbp": 132, "egfr": 78, "hba1c": 8.0, "uacr": 180, "chk": ["dm", "dmEnhDur", "dmEnhAlb"]}}, {"g": "3군 · 당뇨병 (ASCVD 없음)", "t": "당뇨 + CKD 3b기 (eGFR 41)", "n": "신기능 저하가 동반된 고령 당뇨. CKD 자체가 위험증강인자.", "v": {"age": 71, "sex": "F", "tc": 222, "hdl": 46, "ldl": 140, "tg": 175, "sbp": 142, "egfr": 41, "hba1c": 7.6, "uacr": 320, "ht": 156, "wt": 62, "chk": ["dm", "bpTx"]}}, {"g": "4군 · 2차 예방 (ASCVD 기왕력)", "t": "MI 1회 · 스타틴 복용 중 · 현재 LDL 88", "n": "LDL 150→88(약 41% 감소)로 목표 <70 미달성. 고강도 전환 또는 ezetimibe 추가를 검토하는 전형적 상황.", "v": {"age": 64, "sex": "M", "tc": 230, "hdl": 38, "ldl": 150, "tg": 180, "sbp": 132, "egfr": 76, "ht": 170, "wt": 76, "chk": ["ascvdHx", "onStatin", "bpTx"], "postTc": 160, "postHdl": 40, "postLdl": 88, "postTg": 160}}, {"g": "4군 · 2차 예방 (ASCVD 기왕력)", "t": "초고위험 (MI + 뇌졸중) · 최대내약 스타틴 · LDL 96", "n": "목표 <55. 최대내약 스타틴에도 LDL 96(약 39% 감소)으로 미달 → 병용 요법 검토 구간.", "v": {"age": 73, "sex": "M", "tc": 242, "hdl": 36, "ldl": 158, "tg": 200, "sbp": 140, "egfr": 58, "ht": 168, "wt": 72, "chk": ["ascvdHx", "veryHigh", "onStatin", "maxTolStatin", "bpTx"], "postTc": 170, "postHdl": 38, "postLdl": 96, "postTg": 175}}, {"g": "4군 · 2차 예방 (ASCVD 기왕력)", "t": "ASCVD + 스타틴 불내성", "n": "스타틴을 쓸 수 없을 때의 대체 경로를 보는 예.", "v": {"age": 57, "sex": "F", "tc": 236, "hdl": 50, "ldl": 152, "tg": 160, "sbp": 128, "egfr": 84, "chk": ["ascvdHx", "statinIntol"]}}, {"g": "4군 · 2차 예방 (ASCVD 기왕력)", "t": "ASCVD + CKD 3기 (eGFR 46) → 자동 초고위험", "n": "eGFR 입력만으로 초고위험 목표(<55)가 적용되는 예.", "v": {"age": 66, "sex": "M", "tc": 228, "hdl": 39, "ldl": 146, "tg": 190, "sbp": 138, "egfr": 46, "chk": ["ascvdHx", "onStatin", "bpTx"], "postTc": 165, "postHdl": 41, "postLdl": 82, "postTg": 170}}, {"g": "5군 · 무증상 죽상경화 (CAC · 경동맥)", "t": "중간위험 + CAC 0 → 스타틴 유예 가능", "n": "CAC 0이면 스타틴 유예가 합리적(COR 2a). 유예 시 3–7년 후 CAC 재검을 고려한다.", "v": {"age": 62, "sex": "M", "tc": 230, "hdl": 42, "ldl": 150, "tg": 165, "sbp": 136, "egfr": 82, "chk": ["bpTx"], "cac": "cac0"}}, {"g": "5군 · 무증상 죽상경화 (CAC · 경동맥)", "t": "중간위험 + CAC 1–99 → 중등강도 합리적", "n": "CAC 1–99이면서 75백분위 미만인 경우의 판단.", "v": {"age": 60, "sex": "M", "tc": 232, "hdl": 40, "ldl": 152, "tg": 180, "sbp": 136, "egfr": 82, "chk": ["bpTx"], "cac": "cac1to99"}}, {"g": "5군 · 무증상 죽상경화 (CAC · 경동맥)", "t": "경계위험 + CAC 180 → LLT 시작 · 목표 <70", "n": "위험도는 낮아도 CAC가 치료를 끌어올리는 예(COR 1).", "v": {"age": 57, "sex": "M", "tc": 215, "hdl": 45, "ldl": 135, "tg": 145, "sbp": 126, "egfr": 90, "cac": "cacCheck"}}, {"g": "5군 · 무증상 죽상경화 (CAC · 경동맥)", "t": "CAC 450 → 고강도 LLT", "n": "석회화 부담이 큰 경우.", "v": {"age": 63, "sex": "M", "tc": 238, "hdl": 38, "ldl": 158, "tg": 195, "sbp": 140, "egfr": 78, "ht": 173, "wt": 82, "chk": ["bpTx"], "cac": "cac300"}}, {"g": "5군 · 무증상 죽상경화 (CAC · 경동맥)", "t": "중간위험 + 경동맥 플라크", "n": "CAC와 근거 수준이 다른 경로 — 경동맥 플라크 자체에 대해 확립된 LDL 목표는 없다.", "v": {"age": 66, "sex": "F", "tc": 232, "hdl": 46, "ldl": 150, "tg": 165, "sbp": 142, "egfr": 70, "chk": ["bpTx", "carotidPlaque"]}}, {"g": "6군 · 고중성지방혈증", "t": "TG 320 지속 · 스타틴 복용 중", "n": "최대내약 스타틴으로 LDL은 조절됐으나 TG가 남는 상태 — icosapent ethyl 적응증을 보는 구간.", "v": {"age": 58, "sex": "M", "tc": 250, "hdl": 34, "ldl": 118, "tg": 320, "sbp": 134, "egfr": 82, "ht": 172, "wt": 84, "chk": ["dm", "onStatin", "maxTolStatin", "tgPersist", "bpTx"], "postTc": 200, "postHdl": 36, "postLdl": 92, "postTg": 310}}, {"g": "6군 · 고중성지방혈증", "t": "TG 720 → 췌장염 위험 구간", "n": "LDL보다 TG 자체를 먼저 낮추는 구간(피브레이트·오메가3).", "v": {"age": 47, "sex": "M", "tc": 248, "hdl": 34, "ldl": 70, "tg": 720, "sbp": 130, "egfr": 88, "chk": ["dm"]}}, {"g": "6군 · 고중성지방혈증", "t": "TG 1350 · FCS 진단", "n": "카일로미크론이 비HDL-C를 434까지 올리지만 FCS에서는 이를 FH 신호로 읽지 않는다 — 췌장염 예방이 우선. 스타틴 권고는 2군이 아니라 30년 위험 ≥10%(COR 2a)에서 나온 것임을 확인할 것.", "v": {"age": 33, "sex": "F", "tc": 460, "hdl": 26, "ldl": 95, "tg": 1350, "sbp": 116, "egfr": 100, "chk": ["fcsDx"]}}];
+var CASE_NUM_IDS = ['age','tc','hdl','ldl','tg','sbp','egfr','uacr','hba1c','ht','wt','bmi','apob',
+                    'postTc','postHdl','postLdl','postTg','postApob','prsPercentile'];
+function caseReset(){
+  CASE_NUM_IDS.forEach(function(id){var e=document.getElementById(id); if(e) e.value='';});
+  document.querySelectorAll('input[type=checkbox]').forEach(function(e){
+    if(e.id==='compactModeChk') return;
+    if(e.checked){e.checked=false;}
+  });
+  document.querySelectorAll('input[name=sex]').forEach(function(e){e.checked=false;});
+  document.querySelectorAll('input[name=prsLevel],input[type=radio][name^=prs]').forEach(function(e){e.checked=false;});
+  ['cac0','cac1to99','cacCheck','cac300','cac1000','cacNgMild','cacNgMod'].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.checked=false;});
+  document.querySelectorAll('.cac-opt').forEach(function(e){e.classList.remove('sel');});
+}
+function caseFire(el,types){ (types||['input','change']).forEach(function(t){
+  try{ el.dispatchEvent(new Event(t,{bubbles:true})); }catch(e){} }); }
+function applyCase(i){
+  var c=NNH_CASES[i]; if(!c) return;
+  var v=c.v;
+  caseReset();
+  CASE_NUM_IDS.forEach(function(id){
+    if(v[id]==null) return;
+    var e=document.getElementById(id); if(!e) return;
+    e.value=v[id]; caseFire(e);
+  });
+  if(v.sex){ var r=document.querySelector('input[name=sex][value="'+v.sex+'"]'); if(r){r.checked=true; caseFire(r,['change']);} }
+  (v.chk||[]).forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    if(!e.checked){ e.checked=true; caseFire(e,['change']); }
+  });
+  if(v.cac){
+    var m=document.getElementById('cacMain');
+    if(m && !m.checked){ m.checked=true; caseFire(m,['change']); }
+    var opt=document.querySelector('.cac-opt[data-cac="'+v.cac+'"]');
+    if(opt) opt.click();
+    else { var cb=document.getElementById(v.cac); if(cb){cb.checked=true; caseFire(cb,['change']);} }
+  }
+  try{ upd(); }catch(e){}
+  closeCaseDrop();
+  var box=document.getElementById('caseNow');
+  if(box){
+    box.style.display='block';
+    box.innerHTML='<span class="cx" onclick="document.getElementById(\'caseNow\').style.display=\'none\'" title="닫기">&times;</span>'+
+      '<b>예시 증례</b> · '+c.g+' — <b>'+c.t+'</b><br>'+c.n+
+      '<br><span style="color:#6f6e6a;font-size:11.5px">학습용 가상 수치입니다. 실제 환자 값으로 바꿔 쓰십시오. 지우려면 상단 ↺ 새 환자.</span>';
+  }
+  var tgt=document.getElementById('riskBadge')||document.getElementById('age');
+  if(tgt) try{ tgt.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+}
+function buildCaseDrop(){
+  var d=document.getElementById('caseDrop'); if(!d) return;
+  var h='<div class="case-head">6대 관리군·위험도별 <b>'+NNH_CASES.length+'개</b> — 고르면 아래 입력이 채워집니다</div>';
+  var cur=null;
+  NNH_CASES.forEach(function(c,i){
+    if(c.g!==cur){ cur=c.g; h+='<div class="case-grp">'+c.g+'</div>'; }
+    h+='<div class="case-it" onclick="applyCase('+i+')"><div class="case-t">'+c.t+'</div><div class="case-n">'+c.n+'</div></div>';
+  });
+  d.innerHTML=h;
+}
+function toggleCaseDrop(ev){
+  if(ev) ev.stopPropagation();
+  var d=document.getElementById('caseDrop'), b=document.getElementById('caseBtn');
+  if(!d) return;
+  if(!d.innerHTML) buildCaseDrop();
+  var open=d.classList.toggle('open');
+  if(b) b.classList.toggle('on',open);
+  if(open){   /* 좁은 화면에서 화면 밖으로 나가지 않도록 보정 */
+    d.style.right='0'; d.style.left='auto';
+    var r=d.getBoundingClientRect();
+    if(r.left<6){ var wr=document.getElementById('caseWrap').getBoundingClientRect();
+      d.style.right='auto'; d.style.left=(6-wr.left)+'px'; }
+  }
+}
+function closeCaseDrop(){
+  var d=document.getElementById('caseDrop'), b=document.getElementById('caseBtn');
+  if(d) d.classList.remove('open'); if(b) b.classList.remove('on');
+}
+document.addEventListener('click',function(e){
+  var w=document.getElementById('caseWrap');
+  if(w && !w.contains(e.target)) closeCaseDrop();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCaseDrop(); });
+</script>
 </body>
 </html>
         </div>
