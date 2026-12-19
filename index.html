@@ -304,9 +304,9 @@ body.mode-simple .detail-only{display:none !important}
 #caseBtn{display:inline-flex;align-items:center;gap:5px;padding:0 11px;border:1px solid #d0cec8;border-radius:7px;background:#fff;color:#5f5e5a;font-size:13.5px;font-weight:600;line-height:1.5;cursor:pointer;font-family:inherit;height:100%;box-sizing:border-box;transition:background .12s;-webkit-appearance:none;white-space:nowrap;flex-shrink:0}
 #caseBtn:hover{background:#f4f3f0}
 #caseBtn.on{background:#185fa5;border-color:#185fa5;color:#fff}
-#caseBtn .cnum{font-size:11px;font-weight:700;opacity:.75}
+#caseBtn .cnum{font-size:inherit;font-weight:600;opacity:.75}
 #caseWrap{position:relative;display:flex;height:100%}
-#caseDrop{display:none;position:absolute;top:calc(100% + 5px);right:0;width:420px;max-width:92vw;background:#fff;border:1px solid #d0cec8;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.16);z-index:9100;max-height:420px;overflow-y:auto}
+#caseDrop{display:none;position:absolute;top:calc(100% + 5px);left:0;width:420px;max-width:92vw;background:#fff;border:1px solid #d0cec8;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.16);z-index:9100;max-height:420px;overflow-y:auto}
 #caseDrop.open{display:block}
 .case-head{padding:9px 13px 7px;font-size:12.5px;color:#5f5e5a;background:#f8f7f5;border-bottom:1px solid #eceae3;line-height:1.5}
 .case-grp{padding:7px 13px 4px;font-size:11.5px;font-weight:800;color:#185fa5;background:#f4f8fc;border-top:1px solid #e6eef6;letter-spacing:.01em}
@@ -322,7 +322,7 @@ body.mode-simple .detail-only{display:none !important}
 #caseNow b{color:#185fa5}
 #caseNow .cx{float:right;cursor:pointer;color:#888780;font-size:15px;line-height:1;margin-left:8px}
 @media(max-width:760px){#caseBtn{padding:0 7px;font-size:12.5px}#caseBtn .cnum{display:none}#caseDrop{width:min(420px,94vw)}}
-body.compact-mode #caseNow{display:block!important}
+#caseNow.on{display:block}body.compact-mode #caseNow.on{display:block!important}
 body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!important}
 @media print{#caseBtn,#caseDrop,#caseNow{display:none!important}}
 </style>
@@ -366,6 +366,13 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
       </div>
       <!-- ── 약어/용어 검색창 ── -->
       <div style="display:flex;align-items:stretch;gap:6px;height:32px;">
+        <div id="caseWrap">
+          <button type="button" id="caseBtn" onclick="toggleCaseDrop(event)" title="예시 증례를 고르면 아래 입력이 자동으로 채워집니다">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            예시 증례 <span class="cnum">(25)</span>
+          </button>
+          <div id="caseDrop"></div>
+        </div>
         <div id="glossarySearchWrap" style="position:relative">
           <div id="glossaryInputWrap">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#888780" stroke-width="2.5" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -378,13 +385,6 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
           <div id="glossaryDropdown"></div>
         </div>
         <span id="glossaryCountBadge" style="display:inline-flex;align-items:center;height:100%;font-size:12.5px;color:#5f5e5a;flex-shrink:0"></span>
-        <div id="caseWrap">
-          <button type="button" id="caseBtn" onclick="toggleCaseDrop(event)" title="예시 증례를 고르면 아래 입력이 자동으로 채워집니다">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            예시 증례 <span class="cnum">25</span>
-          </button>
-          <div id="caseDrop"></div>
-        </div>
         
       </div>
     </div>
@@ -7827,8 +7827,8 @@ function applyCase(i){
   closeCaseDrop();
   var box=document.getElementById('caseNow');
   if(box){
-    box.style.display='block';
-    box.innerHTML='<span class="cx" onclick="document.getElementById(\'caseNow\').style.display=\'none\'" title="닫기">&times;</span>'+
+    box.classList.add('on');
+    box.innerHTML='<span class="cx" onclick="document.getElementById(\'caseNow\').classList.remove(\'on\')" title="닫기">&times;</span>'+
       '<b>예시 증례</b> · '+c.g+' — <b>'+c.t+'</b>'+
       (hid.length
         ? ' <span class="case-md d">상세 사용</span><br><span style="color:#6b3fa0">간단 사용에서는 가려지는 입력이 있어 <b>상세 사용</b>'+(switched?'으로 전환했습니다':'가 필요합니다')+' — '+caseHiddenLabels(hid).join(' · ')+'</span><br>'
