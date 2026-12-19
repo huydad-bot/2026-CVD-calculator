@@ -4023,13 +4023,13 @@ function switchRRTab(idx){
 
   <!-- 6. EMR Copy Summary -->
   <div class="card no-print" style="background:#eaf7fb">
-    <div class="sec" style="display:flex;align-items:center;gap:8px">
-      <span>전자차트 복사용 결과요약</span>
-      <button type="button" class="toggle-pill-btn" onclick="copyResultSummary()" style="padding:3px 11px;background:#6b6b68;color:#fff;border:none;border-radius:5px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0">복사</button>
-    </div>
+    <div class="sec">요약 (EMR)</div>
     <div id="copyStatus" class="nb info" style="display:none;margin-bottom:7px"></div>
     <div id="excelStatus" class="nb info" style="display:none;margin-bottom:7px"></div>
-    <textarea id="emrSummary" readonly style="width:100%;min-height:108px;border:1px solid #d0cec8;border-radius:8px;padding:8px;font-size:13.5px;line-height:1.55;font-family:inherit;color:#1a1a18;background:#fbfaf8;resize:vertical"></textarea>
+    <textarea id="emrSummary" readonly spellcheck="false" style="display:block;width:100%;min-height:120px;border:1px solid #cfd3d8;border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.75;font-family:inherit;color:#1a1a18;background:#eceef0;resize:vertical;overflow:hidden;white-space:pre-wrap;box-sizing:border-box"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button type="button" onclick="copyResultSummary()" style="padding:9px 20px;background:#2f5f80;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">요약 복사</button>
+    </div>
   </div>
 
   <!-- 7. Stepwise Add-on Therapy -->
@@ -5142,6 +5142,50 @@ function dmEnhCheckedLabels(){
     const b=el.closest('label')?.querySelector('div > div');
     return b ? b.childNodes[0].textContent.trim() : '';
   }).filter(Boolean);
+}
+// ── 전자차트 복사용 결과요약: 불릿 문장을 섹션(■ 평가 / ■ 치료 방침 / ■ 권고·주의사항)으로 재구성 ──
+function formatEmrSections(raw){
+  if(!raw || !raw.trim()) return raw||'';
+  const gv = id => { const el=document.getElementById(id); return el && el.value!=='' ? el.value : null; };
+  const ck = id => !!document.getElementById(id)?.checked;
+  const age = gv('age');
+  const sexV = (document.querySelector('input[name="sex"]:checked')||{}).value;
+  const sexTxt = sexV==='M' ? '남성' : sexV==='F' ? '여성' : '';
+  const ascvd = ck('ascvdHx');
+  const vhr = ck('veryHigh');
+  const onSt = ck('onStatin');
+  const title = ascvd ? `[이상지질혈증 2차 예방${vhr?' — 초고위험':''}]` : '[이상지질혈증 1차 예방]';
+  const head = `${title} ${[sexTxt, age?age+'세':''].filter(Boolean).join(' ')}`.trim();
+
+  // 입력 검사값·동반 질환 (구조화 행)
+  const lip = [['TC','tc'],['HDL-C','hdl'],['LDL-C','ldl'],['TG','tg']].map(([n,id])=>{ const v=gv(id); return v!=null?`${n} ${v}`:''; }).filter(Boolean);
+  const lipLine = lip.length ? `지질(${onSt?'현재, 스타틴 복용 중':'치료 전'}): ${lip.join(' · ')} mg/dL${ck('tgNonfasting')?' (비공복)':''}` : '';
+  const egfr = gv('egfr');
+  const cm = [ascvd?'ASCVD 기왕력':'', ck('dm')?'당뇨병':'', ck('bpTx')?'고혈압 치료 중':'', ck('smoker')?'흡연':'',
+              ck('dialysis')?'유지 투석':(egfr!=null?`eGFR ${egfr}`:'')].filter(Boolean);
+  const cmLine = cm.length ? `동반: ${cm.join(' · ')}` : '';
+
+  const lines = raw.split('\n').map(l=>l.replace(/^\s*[•\-]\s*/,'').trim()).filter(Boolean);
+  const caution = /^(참고\s*:|\(참고\)|※|CKD 주의|고중성지방혈증|지속적 고중성지방혈증|근육 증상의 2차 원인|이차성 원인|중증 고콜레스테롤혈증\(LDL)/;
+  const assess = /(10-year|10년 ASCVD|적응증|위험증강인자 \(|위험증가 인자\(|plaque|CAC = 0|PREVENT ≥10%|위험인자\(당뇨|다수 위험인자|적용 범위 외|유지 투석 중|2차 예방 \(ASCVD|스타틴 불내성|치료 중\(현재|LDL-C 목표|치료 전 LDL-C|현재 LDL-C)/;
+  const sec = {a:[], t:[], c:[]};
+  lines.forEach(l=>{
+    if(caution.test(l)) sec.c.push(l);
+    else if(assess.test(l) && !/^이에 따라/.test(l)) sec.a.push(l);
+    else sec.t.push(l.replace(/^이에 따라\s*/,''));
+  });
+  const blk = (h, arr) => arr.length ? `■ ${h}\n` + arr.map(x=>'- '+x).join('\n') : '';
+  return [
+    head,
+    blk('평가', [lipLine, cmLine, ...sec.a].filter(Boolean)),
+    blk('치료 방침', sec.t),
+    blk('권고·주의사항', sec.c),
+    '(2026 ACC/AHA Dyslipidemia Guideline · PREVENT 2023)'
+  ].filter(Boolean).join('\n\n');
+}
+function fitEmrBox(){
+  const t=document.getElementById('emrSummary'); if(!t) return;
+  t.style.height='auto'; t.style.height=Math.max(120, t.scrollHeight+4)+'px';
 }
 function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt, acc, onStatin, currentTg, absInds, anyAbs, carotidOverride, activeEnhLabels, ckdActive, egfr, ascvd, vhr}){
   const dm = !!document.getElementById('dm')?.checked;
@@ -6783,6 +6827,7 @@ function upd(){
     }
   }
   if(g('emrSummary') && /bempedoic/i.test(g('emrSummary').value) && window.__bempEmrLine && g('emrSummary').value.indexOf(window.__bempEmrLine)<0) g('emrSummary').value+='\n• '+window.__bempEmrLine;
+  if(g('emrSummary') && g('emrSummary').value){ g('emrSummary').value=formatEmrSections(g('emrSummary').value); fitEmrBox(); }
   if(g('copyStatus')){
     g('copyStatus').style.display='none'; if(g('copyStatusTop')) g('copyStatusTop').style.display='none';
   }
