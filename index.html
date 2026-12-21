@@ -448,11 +448,13 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
           <table class="hs-t">
             <tr><td>간단 사용 / 상세 사용</td><td>간단: 필수 입력과 핵심 결과만 표시 · 상세: HIV·HeFH 확진·스타틴 불내성·ApoB 등 추가 입력과 세부 설명 표시</td></tr>
             <tr><td>설명 감추기</td><td>켜면(기본값) 설명문이 숨겨지고, 위험증가 인자 등의 항목에 마우스를 올리면 말풍선으로 표시(진료용). 끄면 자세한 설명을 볼 수 있지만, 화면 내용이 방대해짐(교육용).</td></tr>
-            <tr><td>약어·약제 검색</td><td>약어, 약제, 임상시험, 기전 용어 검색 (예: LDL, PCSK9i, REDUCE-IT)</td></tr>
             <tr><td>6대 관리군</td><td>1차 예방 · 중증 고콜레스테롤혈증 · 당뇨병 · 2차 예방 · 무증상 죽상경화 · 고중성지방혈증 — 환자가 속하는 군과 군별 적용 원칙</td></tr>
+            <tr><td>예시 증례 (25)</td><td>6대 관리군·위험도별 가상 증례 25개 — 고르면 입력이 자동으로 채워지고 결과가 계산됨 (아래 4번 참조)</td></tr>
+            <tr><td>약어·약제 검색</td><td>약어, 약제, 임상시험, 기전 용어 검색 (예: LDL, PCSK9i, REDUCE-IT) — 괄호 안 숫자는 수록 항목 수</td></tr>
             <tr><td>CPR 배너</td><td>상세사용 + 설명감추기 해제 시 상단에 표시됨. Cumulative LDL Burden · Precision Prevention · Residual Risk 개념 설명 (클릭시 상세)</td></tr>
             <tr><td>↺ 새 환자</td><td>기본 정보 상단 버튼 — 모든 입력값 초기화</td></tr>
-            <tr><td>인쇄/PDF · 엑셀 추출</td><td>결과 화면 저장, 입력값을 엑셀 파일로 내보내기</td></tr>
+            <tr><td>요약 (EMR)</td><td>전자차트 붙여넣기용 결과요약 — <b>요약 복사</b> 버튼으로 클립보드에 복사</td></tr>
+            <tr><td>인쇄/PDF · 엑셀 추출</td><td>결과 화면 저장, 입력값·결과·EMR 요약을 엑셀 파일로 내보내기</td></tr>
           </table>
         </div>
       </details>
@@ -465,8 +467,9 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
             <li><b>기본 정보 &amp; 검사</b>에 나이, 성별, 총콜레스테롤·HDL-C·LDL-C·중성지방, 수축기 혈압(고혈압 치료 중 여부), 당뇨병, 흡연, eGFR을 입력합니다.</li>
             <li>이미 스타틴을 복용 중이면 <b>현재 스타틴 복용 중</b>을 체크하고 스타틴 강도와 치료 후 지질값을 입력합니다 — 치료 전 값이 자동 역산출됩니다.</li>
             <li>오른쪽 <b>스타틴 처방 권고</b>에서 권고 강도·LDL 목표·결정 근거를 확인합니다.</li>
-            <li><b>결과요약 복사</b>를 눌러 전자차트에 붙여넣습니다.</li>
+            <li>결과 아래 <b>요약 (EMR)</b>의 <b>요약 복사</b>를 눌러 전자차트에 붙여넣습니다.</li>
           </ol>
+          <div style="margin-top:7px;font-size:12.5px;color:#5f5e5a">처음 사용하신다면 상단 <b>예시 증례</b>에서 증례 하나를 골라 입력과 결과가 어떻게 연결되는지 먼저 보시면 빠릅니다.</div>
         </div>
       </details>
 
@@ -482,7 +485,12 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
             <li><b>위험 증가 인자</b> — 중성지방·알부민뇨·CKD·ABI 등은 입력값에 따라 자동 체크됩니다. <b>당뇨병 특이 위험증강인자</b>(Table 17: 유병기간·알부민뇨·eGFR&lt;60·망막병증·신경병증·ABI&lt;0.9)는 기본 정보에서 당뇨병을 체크해야 활성화됩니다.</li>
             <li><b>Subclinical ASCVD 지표</b> — CAC 등급을 하나 선택합니다(0 / 1–99 / 100–299 또는 ≥75 백분위 / 300–999 / ≥1000 / nongated CT 우연 발견 경도·중등도~고도). ABI, 경동맥 플라크(≥1.5 mm)도 여기서 입력합니다.</li>
             <li><b>결과 확인</b> — ① 치료 전·치료 중 위험도(30년 위험은 30–59세만 표시) ② 지질 파라미터 &amp; 목표치 ③ PREVENT 위험도 분류 ④ <b>스타틴 처방 권고</b>(권고 강도·대상 약제·결정 근거). 위험도 무관 스타틴 적응증이 있으면 별도 경고로 표시됩니다.</li>
-            <li><b>전자차트 복사용 결과요약</b> — 위험도·적응증·LDL 목표·치료 방침·NNT/NNH가 불릿 형식으로 정리됩니다.</li>
+            <li><b>요약 (EMR)</b> — 전자차트용 결과요약이 다음 형식으로 정리됩니다. <b>요약 복사</b>로 복사합니다.<br>
+              <span style="font-size:12.5px;color:#5f5e5a">· 머리줄: [이상지질혈증 1차/2차 예방] 성별 나이<br>
+              · <b>■ 평가</b>: 입력 지질값 · 동반 질환 · PREVENT 위험도와 위험군 · 적응증 · 위험증강인자 · LDL-C 목표<br>
+              · <b>■ 치료 방침</b>: 스타틴 강도(시작·계속·증량) · 목표 미달성 시 추가 약제 · 생활습관·추적<br>
+              · <b>■ 권고·주의사항</b>: CKD 약제 선택 · 고중성지방혈증 관리 · NNT/NNH 참고 · 국내 미출시 약제 안내<br>
+              · 맨 아래 근거 지침 표기</span></li>
             <li><b>LDL 목표 미달성 시 단계적 추가 치료</b> — 에제티미브 → PCSK9 mAb / inclisiran → bempedoic acid. 경로별(초고위험·2차 예방·당뇨·1차 예방·불내성) 권고 순서와 예상 LDL이 표시됩니다.</li>
             <li><b>NNT · NNH</b> — 이 환자의 스타틴 치료 NNT와 부작용 NNH, Figure 4 기준 이득-위해(NNT vs NND) 비교</li>
             <li><b>참고 자료</b> — 상세사용 + 설명감추기 해제 시, 특수 상황(투석·암·이식·고령), 스타틴 상호작용 약제, 다빈도 질문들, 참고 문헌 확인 가능</li>
@@ -490,9 +498,24 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
         </div>
       </details>
 
+      <!-- 4 예시 증례 -->
+      <details class="hs">
+        <summary><span class="hs-n" style="background:#185fa5">4</span>예시 증례 사용법</summary>
+        <div class="hs-b">
+          <ol>
+            <li>상단 <span class="hs-k">예시 증례 (25)</span> 버튼을 누르면 증례 목록이 펼쳐집니다. 증례는 <b>6대 관리군별</b>(1군 1차 예방 6 · 2군 중증 고콜레스테롤혈증 3 · 3군 당뇨병 4 · 4군 2차 예방 4 · 5군 무증상 죽상경화 5 · 6군 고중성지방혈증 3)로 묶여 있습니다.</li>
+            <li>증례를 고르면 <b>기존 입력이 모두 지워진 뒤</b> 증례 값이 채워지고 결과가 바로 계산됩니다. 화면은 위험도 결과 위치로 이동합니다.</li>
+            <li>각 증례 옆 표시: <span class="hs-k">간단</span>은 간단 사용에서 그대로 보이는 입력만 쓰는 증례, <span class="hs-k" style="background:#f1eafa;color:#6b3fa0">상세</span>는 위험증강인자·CAC·스타틴 불내성·UACR 등 간단 사용에서 가려지는 입력을 쓰는 증례입니다. 상세 증례를 고르면 <b>자동으로 상세 사용으로 전환</b>되고, 어떤 입력 때문에 전환했는지 안내됩니다.</li>
+            <li>입력란 위에 <b>증례 안내 박스</b>(관리군 · 증례명 · 핵심 설명)가 나타납니다. 오른쪽 위 <b>×</b>로 닫을 수 있으며, 닫아도 입력값은 그대로 유지됩니다.</li>
+            <li>증례 수치는 <b>학습용 가상 수치</b>입니다. 값을 하나씩 바꿔 보면 권고가 어떻게 달라지는지 확인할 수 있습니다(예: CAC 0 ↔ 1–99, 흡연 체크·해제). 실제 진료에는 환자 값으로 바꿔 쓰거나 <b>↺ 새 환자</b>로 모두 지우고 새로 입력하십시오.</li>
+            <li>활용: 전공의·학생 교육, 6대 관리군별 판정 경로 익히기, 결과요약(EMR) 형식 미리 보기</li>
+          </ol>
+        </div>
+      </details>
+
       <!-- 4 권고 판정 원리 -->
       <details class="hs">
-        <summary><span class="hs-n" style="background:#a32d2d">4</span>권고 판정 원리 — 결과가 왜 이렇게 나왔는가</summary>
+        <summary><span class="hs-n" style="background:#a32d2d">5</span>권고 판정 원리 — 결과가 왜 이렇게 나왔는가</summary>
         <div class="hs-b">
           <ul>
             <li><b>판정 우선순위</b>: ASCVD(2차 예방) → 중증 고콜레스테롤혈증(LDL ≥190 / non-HDL ≥220 / apoB ≥140) → 당뇨병 → 무증상 죽상경화(CAC 등) → PREVENT 위험군. 앞 단계가 해당되면 PREVENT 점수와 무관하게 판정합니다.</li>
@@ -510,7 +533,7 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
 
       <!-- 5 적용 범위와 한계 -->
       <details class="hs">
-        <summary><span class="hs-n" style="background:#854f0b">5</span>적용 범위와 한계</summary>
+        <summary><span class="hs-n" style="background:#854f0b">6</span>적용 범위와 한계</summary>
         <div class="hs-b">
           <ul>
             <li>PREVENT는 <b>30–79세, 기존 심혈관질환이 없는 1차 예방</b>용입니다. 2차 예방과 LDL ≥190은 PREVENT와 무관한 기준으로 판정하며, 이때 표시되는 NNT는 이득을 과소평가할 수 있습니다.</li>
