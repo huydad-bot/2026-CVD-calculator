@@ -53,6 +53,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sa
 @media(max-width:760px){.mgrid{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid #e2e0db;border-radius:12px;padding:14px 16px;margin-bottom:13px}
 .card:last-child{margin-bottom:0}
+/* ── 입력 카드 세로 간격 압축 (글자 크기 유지) ── */
+#postLipidBox .post-ttl{font-size:12.5px;font-weight:700;color:#5f5e5a;margin:0 0 4px}
+#postLipidBox .post-ttl span{font-weight:400;color:#888780;font-size:11.5px;margin-left:3px}
+#postLipidBox .post-grid{row-gap:4px}
+#postLipidBox .post-grid .field{display:flex;align-items:center;gap:6px;margin-bottom:0}
+#postLipidBox .post-grid .fl{flex:0 0 44px;margin:0;font-size:12.5px;white-space:nowrap}
+#postLipidBox .post-grid input{min-width:0}
+
+#cardBasic,#cardPreventExtra{padding-bottom:9px}
+.card > .sec button{margin-top:-4px;margin-bottom:-4px}
+#cardBasic .field,#cardPreventExtra .field{margin-bottom:3px}
+#cardBasic .fl,#cardPreventExtra .fl{margin-bottom:1px;line-height:1.35}
+#cardBasic input[type=number],#cardPreventExtra input[type=number]{padding-top:3px;padding-bottom:3px}
+#cardBasic .rg label span{padding:3px 6px}
+#cardBasic .row2,#cardPreventExtra .row2{row-gap:3px}
+#cardBasic .ck,#cardPreventExtra .ck{padding:0;line-height:1.35}
+#cardBasic > div,#cardPreventExtra > div{margin-top:2px!important;margin-bottom:3px!important}
+#cardBasic > .sec,#cardPreventExtra > .sec{margin-top:-14px!important;margin-bottom:11px!important}
+#cardBasic .inl-pair{display:flex;flex-wrap:wrap;column-gap:18px;row-gap:2px;align-items:flex-start}
+#cardBasic .inl-pair > div{margin-top:0!important}
+body:not(.compact-mode) #cardBasic .inl-pair{display:block}
+
 .reset-btn{font-size:12.5px;font-weight:700;color:#185fa5;background:#fff;border:1px solid #fff;border-radius:6px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 .reset-btn:hover{background:#eaf2fb}
 .sec{font-size:14.5px;font-weight:800;color:#fff;letter-spacing:.03em;background:#185fa5;margin:-14px -16px 11px -16px;padding:10px 16px;border-radius:11px 11px 0 0}
@@ -480,7 +502,7 @@ body.compact-mode #caseNow span,body.compact-mode #caseNow b{display:inline!impo
           <ol>
             <li><b>기본 정보 &amp; 검사 입력</b> — 식후 채혈이면 <span class="hs-k">비공복</span>을 체크합니다(TG 기준이 공복 ≥150 → 비공복 ≥175로 바뀜). eGFR은 PREVENT 필수 변수이므로 입력해야 결과가 표시됩니다(미입력 시 정상값으로 대체하지 않음).</li>
             <li><b>추가 입력 (UACR · HbA1c · 키/몸무게)</b> — UACR·HbA1c는 각각 단독으로 입력해도 PREVENT 전용 모델이 적용됩니다(둘 다 입력 시 Full model). <b>UACR은 위험도를 크게 바꾸므로 단위(mg/g)를 반드시 확인</b>하세요. BMI는 심부전(HF) 위험에만 반영되며 PREVENT-HF의 필수 변수이므로, 미입력 시 HF 위험은 'BMI 입력 필요'로 표시되고 계산하지 않습니다(Total CVD·ASCVD와 위험군 판정은 BMI와 무관).</li>
-            <li><b>현재 스타틴 복용 중</b> — 스타틴 강도별 평균 반응률로 치료 전 지질을 역산출합니다. 위험군은 <b>치료 전 baseline</b>으로 판정하고, 치료 중 위험도는 참고값으로 함께 표시합니다. 결과요약에는 현재 목표 달성 여부가 반영됩니다.</li>
+            <li><b>현재 스타틴 복용 중</b> — 스타틴 강도별 평균 반응률로 치료 전 지질을 역산출합니다. 위험군은 <b>치료 전 baseline</b>으로 판정하고, 치료 중 위험도는 참고값으로 함께 표시합니다. 결과요약에는 현재 목표 달성 여부가 반영됩니다. 치료 후 LDL-C가 목표 미달이면, <b>현재 최대내약 용량 복용 중</b>을 체크한 경우에만 비스타틴 추가(에제티미브 등)를 바로 안내하고, 체크하지 않으면 스타틴 강화를 먼저 안내합니다.</li>
             <li><b>특수 조건 (상세 사용)</b> — HIV(안정 cART), HeFH 확진(임상 또는 유전), 스타틴 불내성(2종 이상 스타틴에서 근육 증상, 그중 1종은 최저 승인용량 — 2026 Figure 18)</li>
             <li><b>위험 증가 인자</b> — 중성지방·알부민뇨·CKD·ABI 등은 입력값에 따라 자동 체크됩니다. <b>당뇨병 특이 위험증강인자</b>(Table 17: 유병기간·알부민뇨·eGFR&lt;60·망막병증·신경병증·ABI&lt;0.9)는 기본 정보에서 당뇨병을 체크해야 활성화됩니다.</li>
             <li><b>Subclinical ASCVD 지표</b> — CAC 등급을 하나 선택합니다(0 / 1–99 / 100–299 또는 ≥75 백분위 / 300–999 / ≥1000 / nongated CT 우연 발견 경도·중등도~고도). ABI, 경동맥 플라크(≥1.5 mm)도 여기서 입력합니다.</li>
@@ -2084,7 +2106,7 @@ function switchRRTab(idx){
 
 <!-- ══════ LEFT: INPUT PANEL ══════ -->
 <div class="no-print">
-  <div class="card" style="background:#eaf7fb">
+  <div class="card" id="cardBasic" style="background:#eaf7fb">
     <div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
       <span>기본 정보 &amp; 검사 입력 (입력 필수)</span>
       <button type="button" class="reset-btn no-print" onclick="location.href=location.href.split('#')[0].split('?')[0]" title="페이지를 새로 열어 새 환자 입력">↺ 새 환자</button>
@@ -2147,6 +2169,7 @@ function switchRRTab(idx){
     </div>
 
     <!-- 혈압 및 임상 인자 -->
+    <div class="inl-pair">
     <div style="margin-bottom:5px;margin-top:6px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span style="font-size:12.5px;color:#5f5e5a;white-space:nowrap"><span style="font-size:13.5px;font-weight:900;color:#185fa5;margin-right:2px;vertical-align:middle">●</span> 수축기 혈압</span>
@@ -2162,6 +2185,7 @@ function switchRRTab(idx){
       <div style="font-size:11.5px;color:#888780;margin-top:2px"><span class="expl" style="font-size:12.5px">mL/min/1.73m²</span><span class="expl"> · PREVENT 필수 변수 (미입력 시 결과 미표시)</span></div>
       <label class="ck" style="margin-top:3px;margin-bottom:0"><input type="checkbox" id="dialysis"> 현재 유지 투석 중 <span style="font-size:11.5px;color:#888780">(혈액투석·복막투석)</span></label>
       <div class="expl" style="font-size:11.5px;color:#888780;margin-top:1px">※ 투석 환자 스타틴 신규 시작 제한(4D·AURORA)은 <b>유지 투석</b>에만 적용 — eGFR &lt;15라도 투석 전(CKD G5 비투석)이면 체크하지 않음</div>
+    </div>
     </div>
     <div style="font-size:12.5px;color:#185fa5;font-weight:600;margin-bottom:4px">해당사항이 있는 경우 체크하세요</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -2226,17 +2250,17 @@ function switchRRTab(idx){
     </div>
     </div>
     <div id="postLipidBox" style="display:none;margin-bottom:6px;padding:9px 11px;background:#f8f7f5;border:1px solid #e2e0db;border-radius:8px;font-size:14.5px">
-      <div style="font-size:11.5px;font-weight:700;color:#888780;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">스타틴 치료 후 / 현재 지질 검사</div>
-      <label class="ck" style="margin-bottom:6px"><input type="checkbox" id="maxTolStatin"> 현재 <b>최대내약 용량</b> 복용 중 <span style="font-size:11.5px;color:#888780">(더 증량할 수 없음 — IPE·비스타틴 추가 조건 판단에 사용)</span></label>
+      <div class="post-ttl">치료 후 (현재) 지질 검사 <span>mg/dL</span></div>
+      <label class="ck" style="margin-bottom:6px"><input type="checkbox" id="maxTolStatin"> 현재 <b>최대내약 용량</b> 복용 중 <span style="font-size:11.5px;color:#888780">(더 증량할 수 없음 — 목표 미달 시 비스타틴 추가 단계와 고중성지방혈증 IPE 판단에 사용)</span></label>
       <div id="statinBaselineHint" class="nb info" style="display:none;margin-bottom:7px">
         ℹ 투약후 검사 결과를 입력하면 <b>on-treatment 위험도</b>가 우측 결과 패널에 계산됩니다.
       </div>
-      <div class="row2">
-        <div class="field"><span class="fl">치료 후 TC</span><input type="number" autocomplete="off" id="postTc" min="60" max="450" placeholder="선택"></div>
-        <div class="field"><span class="fl">치료 후 HDL-C</span><input type="number" autocomplete="off" id="postHdl" min="15" max="120" placeholder="선택"></div>
-        <div class="field"><span class="fl">치료 후 LDL-C</span><input type="number" autocomplete="off" id="postLdl" min="0" max="400" placeholder="현재 LDL"></div>
-        <div class="field"><span class="fl">치료 후 TG</span><input type="number" autocomplete="off" id="postTg" min="0" max="2000" placeholder="현재 TG"></div>
-        <div class="field"><span class="fl">치료 후 ApoB (mg/dL)</span><input type="number" autocomplete="off" id="postApob" min="20" max="300" placeholder="미입력 시 추정값 사용"></div>
+      <div class="row2 post-grid">
+        <div class="field"><span class="fl">TC</span><input type="number" autocomplete="off" id="postTc" min="60" max="450" placeholder="선택"></div>
+        <div class="field"><span class="fl">HDL-C</span><input type="number" autocomplete="off" id="postHdl" min="15" max="120" placeholder="선택"></div>
+        <div class="field"><span class="fl">LDL-C</span><input type="number" autocomplete="off" id="postLdl" min="0" max="400" placeholder="현재"></div>
+        <div class="field"><span class="fl">TG</span><input type="number" autocomplete="off" id="postTg" min="0" max="2000" placeholder="현재"></div>
+        <div class="field"><span class="fl">ApoB</span><input type="number" autocomplete="off" id="postApob" min="20" max="300" placeholder="미입력 시 추정"></div>
       </div>
 
       <!-- ── 역산출 섹션 ── -->
@@ -2250,12 +2274,14 @@ function switchRRTab(idx){
               역산출 → 자동 입력
             </button>
           </div>
-          <select id="backCalcIntensity" style="width:100%;padding:4px 6px;font-size:12.5px;border:1px solid #b8d4ee;border-radius:6px;background:#fff;color:#1a1a18">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <select id="backCalcIntensity" style="flex:1 1 180px;min-width:0;width:auto;padding:4px 6px;font-size:12.5px;border:1px solid #b8d4ee;border-radius:6px;background:#fff;color:#1a1a18">
             <option value="">— 선택 —</option>
             <option value="high">고강도 (Rosuva 20–40 / Atorva 40–80 mg) · LDL ↓약 50%</option>
             <option value="mod">중등강도 (Rosuva 5–10 / Atorva 10–20 mg) · LDL ↓약 30–35%</option>
             <option value="low">저강도 (Prava 10–20 / Simva 10 mg) · LDL ↓약 20%</option>
           </select>
+          </div>
         </div>
         <div id="backCalcResult" style="display:none;margin-top:7px;font-size:12.5px;color:#185fa5;line-height:1.7;padding:6px 9px;background:#ddeefa;border-radius:6px"></div>
         <div id="backCalcWarn" style="display:none;margin-top:5px" class="nb warn">
@@ -4836,9 +4862,14 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
   const s1ldl=onStatin?ldl:(acc.c==='hi'?afterHi:acc.c==='mo'?afterMo:ldl);
 
   // ── [Bug C] onStatin: Step1 note에 스타틴 최대화 확인 문구 추가 ──
-  const s1note = onStatin
-    ? '⚑ 먼저 현재 스타틴이 최대 내약 용량인지 확인하십시오. 용량 증량 여지가 있으면 고강도로 전환 후 재평가합니다. 그래도 목표 미달 시 아래 단계를 적용합니다.'
-    : '';
+  const _maxTolF = !!document.getElementById('maxTolStatin')?.checked;
+  const _atGoalF = Number(ldl) < Number(targetOverride ?? (vhr?55 : ascvd?70 : (acc.ldlTgt||preventCat.l)));
+  const pendMax = onStatin && !_maxTolF && !_atGoalF;   // 최대내약 미확인 + 목표 미달 → 스타틴 강화 우선
+  const s1note = !onStatin ? ''
+    : _atGoalF ? '✓ 목표 LDL-C 달성 — 현재 스타틴 유지, 주기적 추적 관찰.'
+    : _maxTolF ? '⚑ <b>최대내약 스타틴 복용 중</b>(체크됨) — 목표 미달이므로 아래 Step 2 비스타틴 추가로 진행합니다 (2026 ACC/AHA: 비스타틴 추가 권고는 최대내약 스타틴 복용을 전제).'
+    : '⚑ <b>최대내약 용량 여부 미확인</b> — 증량 여지가 있으면 <b>스타틴 강화를 먼저</b> 하고(고강도: Atorvastatin 40–80 mg · Rosuvastatin 20–40 mg) 4–12주 후 재평가합니다. 최대내약 용량에서도 목표 미달이면 Step 2를 적용합니다.<br>이미 최대내약 용량이면 입력란의 <b>현재 최대내약 용량 복용 중</b>을 체크하십시오.';
+  const s2n = (n) => pendMax ? n+' <span style="font-size:11.5px;font-weight:600;color:#854f0b">— 최대내약 스타틴 확인 후</span>' : n;
 
   let html=`<div style="font-size:12.5px;color:#888780;margin-bottom:10px">
     <b style="color:#1a1a18">LDL 목표: &lt;${tgt} mg/dL</b>${acc.pct?` &nbsp;·&nbsp; <b style="color:#1a1a18">감소율 목표: ≥${acc.pct}%</b>`:''} &nbsp;·&nbsp; ${onStatin?'현재':'치료 전'} LDL: <b>${ldl} mg/dL</b>
@@ -4865,7 +4896,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     html+='</div>';
     return html;
   }
-  html+=rbox(1,s1name,s1drugs,s1ldl,true,false,s1note);
+  html+=rbox(1,s1name,(onStatin&&s1note)?s1note:s1drugs,s1ldl,true,false,onStatin?'':s1note);
 
   // ── [Bug E] 1차 예방 PCSK9 note ──
   const pcsk9Note = isPrimaryPrev
@@ -4876,7 +4907,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     // 저위험/경계위험: Step1=생활습관 → Step2=중등강도 스타틴 → Step3=Ezetimibe → Step4=PCSK9
     const needStatin=s1ldl>=tgt;
     const _intolChk=!!document.getElementById('statinIntol')?.checked;
-    html+=rbox(2,'중등강도 스타틴 시작',
+    html+=rbox(2,s2n('중등강도 스타틴 시작'),
       'Atorvastatin 10–20 mg &nbsp;|&nbsp; Rosuvastatin 5–10 mg<br>LDL 감소 ~35% (중등강도 기준)',
       statinLdlForLifestyle,needStatin,!needStatin,
       '생활습관 교정 후 목표 미달성 시 스타틴 추가. 위험증강인자 재평가 및 환자 공동 결정(shared decision-making) 후 시작.'+(_intolChk?'<br><span style="color:#6b4fa0;font-weight:600">▸ 스타틴 불내성: 스타틴 대신 에제티미브·bempedoic acid 등 비스타틴 치료로 대체 — PREVENT &lt;3%는 Figure 18 적용 대상이 아니므로 개별 판단</span>':''));
@@ -4892,7 +4923,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     // 당뇨병 알고리즘: 스타틴 후 목표 미달 시 에제티미브 또는 PCSK9 mAb (동등 선택지, COR 2b)
     const needAdd=s1ldl>=tgt;
     const afterP=Math.round(startLdl*0.45);
-    html+=rbox(2,'에제티미브 또는 PCSK9 mAb 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(동등 선택지, COR 2b)</span>',
+    html+=rbox(2,s2n('에제티미브 또는 PCSK9 mAb 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(동등 선택지, COR 2b)</span>'),
       `<b>Ezetimibe</b> 10 mg/일 (추가 LDL ~15–20% 감소, 예상 ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab 140 mg Q2W / Alirocumab 75–150 mg Q2W (추가 LDL ~55% 감소, 예상 ~${afterP} mg/dL)`,
       afterEze,needAdd,!needAdd,
       '목표: LDL-C ≥50% 감소, &lt;70 mg/dL, non-HDL-C &lt;100, 선택적 apoB &lt;70 (당뇨병 알고리즘).<br>⚠ PCSK9 억제제는 1차 예방에서 국내 건강보험 급여 기준 미충족 — 비급여 처방 필요.');
@@ -4904,7 +4935,7 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     const need2=s1ldl>=tgt;
     const afterPonly=Math.round(startLdl*0.45);
     const val2 = afterEze<tgt ? afterEze : afterPCSK9;
-    html+=rbox(2,'에제티미브 및/또는 PCSK9 mAb 추가 <span style="font-size:11.5px;font-weight:400;color:#3b6d11">(COR 1)</span>',
+    html+=rbox(2,s2n('에제티미브 및/또는 PCSK9 mAb 추가 <span style="font-size:11.5px;font-weight:400;color:#3b6d11">(COR 1)</span>'),
       `<b>Ezetimibe</b> 10 mg/일 (추가 LDL ~15–20% 감소, 예상 ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab 140 mg Q2W / 420 mg QM · Alirocumab 75–150 mg Q2W (추가 LDL ~55% 감소, 단독 예상 ~${afterPonly} mg/dL)<br><b>병용</b> 예상 ~${afterPCSK9} mg/dL`,
       val2,need2,!need2,
       '에제티미브를 먼저 쓸 필요 없이 PCSK9 mAb 단독 또는 병용 가능 — 필요 감소량과 환자 선호에 따라 선택.<br>⚠ 국내 건강보험 PCSK9 급여 기준: FH 또는 ASCVD + 최대내약 스타틴 + Ezetimibe 후 LDL ≥70.');
@@ -4921,14 +4952,14 @@ function makeFlow(acc,preventCat,ldl,ascvd,vhr,onStatin=false,baselineLdl=null,t
     // 2026 Figure 12 — 비초고위험 ASCVD: 에제티미브, PCSK9 mAb, 또는 bempedoic acid 중 선택(COR 2a)
     const need2=s1ldl>=tgt;
     const val2 = afterEze<tgt ? afterEze : afterPCSK9;
-    html+=rbox(2,'에제티미브, PCSK9 mAb, 또는 bempedoic acid 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(선택, COR 2a)</span>',
+    html+=rbox(2,s2n('에제티미브, PCSK9 mAb, 또는 bempedoic acid 추가 <span style="font-size:11.5px;font-weight:400;color:#854f0b">(선택, COR 2a)</span>'),
       `<b>Ezetimibe</b> 10 mg/일 (추가 ~15–20%, 예상 ~${afterEze} mg/dL)<br><b>PCSK9 mAb</b> Evolocumab / Alirocumab (추가 ~55%, 에제티미브 병용 시 예상 ~${afterPCSK9} mg/dL)<br><b>Bempedoic acid</b> 180 mg/일 (추가 ~20%, 예상 ~${Math.round(startLdl*0.80)} mg/dL)`,
       val2,need2,!need2,
       '최대내약 스타틴에도 LDL-C &lt;70 / non-HDL-C &lt;100 미달 시, 필요 감소량과 환자 선호에 따라 선택. 임상 판단에 따라 &lt;55 / &lt;85 목표도 합리적(COR 2a).<br>⚠ 국내 건강보험 PCSK9 급여 기준: FH 또는 ASCVD + 최대내약 스타틴 + Ezetimibe 후 LDL ≥70.');
   } else {
     // 중등·고강도 스타틴이 Step1 (또는 현재 스타틴 중)
     const needEze=s1ldl>=tgt;
-    html+=rbox(2,'Ezetimibe 추가 (스타틴 기반)',
+    html+=rbox(2,s2n('Ezetimibe 추가 (스타틴 기반)'),
       'Ezetimibe (Zetia®) 10 mg 1회/일<br>추가 LDL 감소 ~15–20%',
       afterEze,needEze,!needEze,'');
     const needPCSK9=afterEze>=tgt;
@@ -5052,7 +5083,10 @@ function addonSentence(currentLdl, target, acc, onStatin){
     return m[acc.intol];
   }
   if(acc && (acc.c==='hi' || acc.c==='mo')){
-    const start = onStatin ? '목표 미달성 시 최대내약 스타틴으로 강화/확인 후' : '스타틴 시작 후 최대내약 용량으로 조정하여도 목표 미달성 시';
+    const _maxTol = !!document.getElementById('maxTolStatin')?.checked;
+    const start = !onStatin ? '스타틴 시작 후 최대내약 용량으로 조정하여도 목표 미달성 시'
+      : _maxTol ? '최대내약 스타틴에서도 목표 미달성이므로'
+      : '최대내약 용량 여부를 확인하여 증량 가능하면 스타틴 강화를 우선하고, 최대내약 용량에서도 목표 미달성 시';
     if(acc.dmPath && acc.c==='hi') return `${start} ezetimibe 또는 PCSK9 mAb 추가를 고려(동등 선택지, COR 2b)`;
     if(acc.secPath==='vhr') return `${start} ezetimibe 및/또는 PCSK9 mAb 추가(COR 1), PCSK9 mAb 불내성·구입 불가·투여 빈도 선호 시 inclisiran(COR 2a), 그래도 미달 시 bempedoic acid 추가(COR 2a)를 고려`;
     if(acc.secPath==='asc') return `${start} ezetimibe, PCSK9 mAb, 또는 bempedoic acid 중 필요 감소량과 환자 선호에 따라 선택하여 추가를 고려(COR 2a)`;
@@ -5207,6 +5241,27 @@ function fitEmrBox(){
   const t=document.getElementById('emrSummary'); if(!t) return;
   t.style.height='auto'; t.style.height=Math.max(120, t.scrollHeight+4)+'px';
 }
+/* BMI 계산·표시 — 필수 입력 여부와 무관하게 키/몸무게만으로 즉시 표시 */
+function calcBmiUi(){
+  const g=id=>document.getElementById(id);
+  if(!g('ht')||!g('wt')||!g('bmi')||!g('bmiOut')) return 0;
+  const ht=parseFloat(g('ht').value)||0;
+  const wt=parseFloat(g('wt').value)||0;
+  let bmi=parseFloat(g('bmi').value)||0;
+  if(ht>0&&wt>0){
+    const cb=parseFloat((wt/((ht/100)*(ht/100))).toFixed(1));
+    bmi=cb;
+    if(!g('bmi').matches(':focus')) g('bmi').value=cb;
+    const bc=cb<18.5?'저체중':cb<23?'정상':cb<25?'과체중':cb<30?'비만1':'비만2';
+    g('bmiOut').textContent=cb.toFixed(1)+' ('+bc+')';
+  }else if(bmi>0){
+    g('bmiOut').textContent=bmi.toFixed(1);
+  }else{
+    g('bmiOut').textContent='';
+  }
+  return bmi;
+}
+document.addEventListener('input',function(e){ if(e.target&&['ht','wt','bmi'].indexOf(e.target.id)>=0) calcBmiUi(); });
 function makeEmrSummary({age, prevAscvd, preventCat, ldl, currentLdl, dispLdlTgt, acc, onStatin, currentTg, absInds, anyAbs, carotidOverride, activeEnhLabels, ckdActive, egfr, ascvd, vhr}){
   const dm = !!document.getElementById('dm')?.checked;
   const riskLabel = preventCat && preventCat.cat ? preventCat.cat : riskBandText(prevAscvd);
@@ -5996,20 +6051,7 @@ function upd(){
   if(g('ckdEnhDisplay')) g('ckdEnhDisplay').style.display=ckdEnh?'flex':'none';
   const uacr=parseFloat(g('uacr').value)||0;
   const hba1c=parseFloat(g('hba1c').value)||0;
-  const ht=parseFloat(g('ht').value)||0;
-  const wt=parseFloat(g('wt').value)||0;
-  let bmi=parseFloat(g('bmi').value)||0;
-  if(ht>0&&wt>0){
-    const cb=parseFloat((wt/((ht/100)*(ht/100))).toFixed(1));
-    bmi=cb;
-    if(!g('bmi').matches(':focus')) g('bmi').value=cb;
-    const bc=cb<18.5?'저체중':cb<23?'정상':cb<25?'과체중':cb<30?'비만1':'비만2';
-    g('bmiOut').textContent=cb.toFixed(1)+' ('+bc+')'; 
-  }else if(bmi>0){
-    g('bmiOut').textContent=bmi.toFixed(1);
-  }else{
-    g('bmiOut').textContent='';
-  }
+  let bmi=calcBmiUi();
   const onStatin=g('onStatin').checked;
   if(g('postLipidBox')) g('postLipidBox').style.display=onStatin?'block':'none';
 
