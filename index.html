@@ -5184,6 +5184,7 @@ function htgInfo(o){
         : `지속적 고중성지방혈증(TG ${tg} mg/dL), ASCVD·당뇨 없음: PREVENT 기반 이득-위해 논의 및 LLT 최대화(COR 1), 선택적 apoB 목표(COR 2a)`;
     }
   }
+  if(fcs && tg<500) steps.push(li(`<span style="color:#854f0b">▸ FCS 체크됨 — FCS 전용 경로(지질 전문가 의뢰·olezarsen 등)는 <b>공복 TG ≥1000</b>에서 적용 (현재 TG ${tg} mg/dL${fasting?'':', 비공복'}). 현재는 일반 고중성지방혈증 경로를 따름</span>`));
   if(persist && tg<500 && !(fcs&&tg>=1000)) steps.push(li(`▸ 선택적 개입: 등록 영양사 의뢰 · TG 기반 약제 추가 · FCS 선별 · 지질 전문가 의뢰`));
   const html=`<div style="margin-top:8px;padding:10px 12px;background:#fbf7ee;border-radius:8px;border-left:4px solid #c9962b">
     <div style="font-size:12.5px;font-weight:700;color:#854f0b;margin-bottom:4px">▲ 고중성지방혈증 관리 — ${group}</div>
