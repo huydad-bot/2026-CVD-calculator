@@ -4046,13 +4046,10 @@ function switchRRTab(idx){
 
   <!-- 6. EMR Copy Summary -->
   <div class="card no-print" style="background:#eaf7fb">
-    <div class="sec">요약 (EMR)</div>
+    <div class="sec" style="display:flex;align-items:center;justify-content:space-between;gap:10px">요약 (EMR)<button type="button" onclick="copyResultSummary()" style="padding:5px 14px;background:#fff;color:#185fa5;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:0">요약 복사</button></div>
     <div id="copyStatus" class="nb info" style="display:none;margin-bottom:7px"></div>
     <div id="excelStatus" class="nb info" style="display:none;margin-bottom:7px"></div>
     <textarea id="emrSummary" readonly spellcheck="false" style="display:block;width:100%;min-height:120px;border:1px solid #cfd3d8;border-radius:10px;padding:16px 18px;font-size:14px;line-height:1.75;font-family:inherit;color:#1a1a18;background:#eceef0;resize:vertical;overflow:hidden;white-space:pre-wrap;box-sizing:border-box"></textarea>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button type="button" onclick="copyResultSummary()" style="padding:9px 20px;background:#2f5f80;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">요약 복사</button>
-    </div>
   </div>
 
   <!-- 7. Stepwise Add-on Therapy -->
@@ -6725,6 +6722,7 @@ function upd(){
       g('accRecOut').innerHTML+=`<div class="nb ${controlClass}">현재 스타틴 치료 중: 기저 위험군은 <b>${preventCat.cat}</b>으로 유지합니다. 현재 LDL-C ${currentLdl} mg/dL, 목표 &lt;${dispLdlTgt} mg/dL ${currentLdl<dispLdlTgt?'달성':'미달성: 추가 감소 필요 '+ldlGap+' mg/dL'}.</div>`;
     }
   }
+  let _htgDefer='';
   {
     const _htg=htgInfo({tg:currentTg, fasting:!g('tgNonfasting')?.checked, persist:!!g('tgPersist')?.checked, fcs:!!g('fcsDx')?.checked,
       ascvd, dm, age, ldl:(ldlUnk?null:currentLdl), nonHdl:(!nhUnk&&currentTc!=null&&currentHdl!=null)?(currentTc-currentHdl):null, onStatin, bpTx, smoker, egfr, uacr, nE, prevAscvd,
@@ -6743,7 +6741,7 @@ function upd(){
           <br><span style="font-size:11.5px;color:#5f5e5a">※ 비스타틴 치료에는 스타틴 기준 NNH(신규 당뇨·SAMS)가 적용되지 않습니다.</span>
         </div></div>`;
     }
-    if(_htg.html) g('accRecOut').innerHTML+=_htg.html;
+    _htgDefer=_htg.html||'';  /* 위험증가 인자 설명 뒤에 표시 */
   }
   if(((g('cacCheck')&&g('cacCheck').checked)||(g('cac300')&&g('cac300').checked))&&!ascvd){
     g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#fcebeb;border-radius:8px;border-left:4px solid #a32d2d">
@@ -6816,6 +6814,7 @@ function upd(){
           </div>`;
     g('accRecOut').innerHTML+=impHtml;
   }
+  if(_htgDefer) g('accRecOut').innerHTML+=_htgDefer;
 
   // Stepwise flow — current/on-treatment LDL if present, otherwise baseline LDL
   // dispLdlTgt를 targetOverride로 전달: 지질표 목표치와 stepwise flow 목표치 일치 보장
