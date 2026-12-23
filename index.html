@@ -49,6 +49,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sa
 .ps{font-size:13px;color:#73726c;margin-top:3px;line-height:1.6}
 .ps-always{font-size:13px;color:#73726c;margin-top:3px;line-height:1.6}
 .ps-always .note-italic{color:#a07a2a;font-style:italic}
+/* ── 상단 제목 띠 (골밀도 자동 판정과 동일 색 #255370) ── */
+body{overflow-x:clip}
+.ph{position:relative;z-index:20;margin:-20px 0 14px;padding:6px 0 6px}
+.ph .pt{line-height:1.25}
+.ph .ps-always{margin-top:0;line-height:1.32}
+.ph > div > div.no-print{margin-top:5px!important}
+.ph::before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:#255370;z-index:-1}
+.ph .pt{color:#fff}
+.ph .ps-always{color:#d3dfe9}
+.ph .note-italic{color:#f2cf8a}
+.ph #glossaryCountBadge{color:#d3dfe9!important}
+@media print{.ph{margin:0 0 12px;padding:0}.ph::before{display:none}.ph .pt{color:#185fa5}.ph .ps-always{color:#73726c}.ph .note-italic{color:#a07a2a}}
 .mgrid{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
 @media(max-width:760px){.mgrid{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid #e2e0db;border-radius:12px;padding:14px 16px;margin-bottom:13px}
