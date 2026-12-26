@@ -2056,7 +2056,7 @@ function switchRRTab(idx){
     </div>
     <div id="postLipidBox" style="display:none;margin-bottom:6px;padding:9px 11px;background:#f8f7f5;border:1px solid #e2e0db;border-radius:8px;font-size:14.5px">
       <div class="post-ttl">치료 후 (현재) 지질 검사 <span>mg/dL</span></div>
-      <label class="ck" style="margin-bottom:6px"><input type="checkbox" id="maxTolStatin"> 현재 <b>최대내약 용량</b> 복용 중 <span style="font-size:11.5px;color:#888780">(더 증량할 수 없음 — 목표 미달 시 비스타틴 추가 단계와 고중성지방혈증 IPE 판단에 사용)</span></label>
+      <label class="ck" style="margin-bottom:6px"><input type="checkbox" id="maxTolStatin"><span style="flex:1;min-width:0">현재 <b>최대내약 용량</b> 복용 중 <span style="display:block;font-size:11.5px;color:#888780">(더 증량할 수 없음 — 목표 미달 시 비스타틴 추가 단계와 고중성지방혈증 IPE 판단에 사용)</span></span></label>
       <div id="statinBaselineHint" class="nb info" style="display:none;margin-bottom:7px">
         ℹ 투약후 검사 결과를 입력하면 <b>on-treatment 위험도</b>가 우측 결과 패널에 계산됩니다.
       </div>
@@ -2065,7 +2065,7 @@ function switchRRTab(idx){
         <div class="field"><span class="fl">HDL-C</span><input type="number" autocomplete="off" id="postHdl" min="15" max="120" placeholder="선택"></div>
         <div class="field"><span class="fl">LDL-C</span><input type="number" autocomplete="off" id="postLdl" min="0" max="400" placeholder="현재"></div>
         <div class="field"><span class="fl">TG</span><input type="number" autocomplete="off" id="postTg" min="0" max="2000" placeholder="현재"></div>
-        <div class="field"><span class="fl">ApoB</span><input type="number" autocomplete="off" id="postApob" min="20" max="300" placeholder="미입력 시 추정"></div>
+        <div class="field" style="grid-column:1/-1"><span class="fl">ApoB</span><input type="number" autocomplete="off" id="postApob" min="20" max="300" placeholder="미입력 시 추정" style="width:135px"></div>
       </div>
 
       <!-- ── 역산출 섹션 ── -->
@@ -2118,11 +2118,11 @@ function switchRRTab(idx){
     <div class="row2">
       <div class="field">
         <span class="fl"><span style="font-size:13.5px;font-weight:900;color:#185fa5;margin-right:2px;vertical-align:middle">○</span> UACR (mg/g)</span>
-        <input type="number" id="uacr" value="" min="0" max="15000" placeholder="미입력 시 제외" style="width:100px">
+        <input type="number" id="uacr" value="" min="0" max="15000" placeholder="미입력 시 제외" style="width:135px">
       </div>
       <div class="field">
         <span class="fl"><span style="font-size:13.5px;font-weight:900;color:#185fa5;margin-right:2px;vertical-align:middle">○</span> HbA1c (%)</span>
-        <input type="number" autocomplete="off" id="hba1c" step="0.1" min="5" max="16" placeholder="미입력 시 제외" style="width:130px">
+        <input type="number" autocomplete="off" id="hba1c" step="0.1" min="5" max="16" placeholder="미입력 시 제외" style="width:135px">
       </div>
     </div>
     <div class="field">
