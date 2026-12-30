@@ -785,7 +785,7 @@ var GROUPS_DATA = [
     tgt:'중등강도 &lt;100 (apoB &lt;90) · 고강도 &lt;70 (apoB &lt;70)',
     tip:'목표 미달이면 에제티미브 또는 PCSK9 mAb를 동등한 선택지로 봅니다(COR 2b).' },
   { n:4, name:'2차 예방', sub:'임상적 ASCVD',
-    who:'심근경색·급성관상동맥증후군, 뇌졸중·TIA, 재개통술, 증상성 말초동맥질환 등',
+    who:'심근경색·급성관상동맥증후군, 뇌졸중·TIA, 관상동맥·기타 동맥의 재개통술(경동맥 내막절제술·스텐트 포함), 증상성 말초동맥질환 등',
     how:'PREVENT를 쓰지 않고 초고위험인지만 가립니다. 초고위험: 주요 사건 2개 이상, 또는 1개 + 고위험 조건 2개 이상. ASCVD + 비투석 CKD 3기 이상은 같은 목표를 적용합니다.',
     rx:'나이와 LDL-C에 관계없이 고강도(최대내약) 스타틴(COR 1)<br><b>초고위험</b> 미달 시 에제티미브 및/또는 PCSK9 mAb(COR 1) → inclisiran, bempedoic acid(COR 2a)<br><b>비초고위험</b> 미달 시 에제티미브·PCSK9 mAb·bempedoic acid 중 선택(COR 2a)',
     tgt:'초고위험 &lt;55 · 비초고위험 &lt;70 (중증 고콜레스테롤혈증이나 지속적 고중성지방혈증이 있으면 &lt;55)',
@@ -793,7 +793,7 @@ var GROUPS_DATA = [
   { n:5, name:'무증상 죽상경화', sub:'CAC · 경동맥 플라크 · 우연히 발견된 석회화',
     who:'증상 없이 영상에서 관상동맥 석회화나 경동맥 플라크가 확인됨',
     how:'CAC 검사는 중간위험과 일부 경계위험에서 결정이 불확실할 때 합니다. CAC가 0보다 크면 이후 강도와 목표는 PREVENT가 아니라 등급으로 정합니다. <button type="button" class="gm-ln" onclick="openCacPercentileModal()">나이별 백분위</button>',
-    rx:'<b>CAC 0</b> 경계·중간위험에서 유예 합리적(COR 2a), 3–7년 뒤 재검<br><b>1–99, &lt;75 백분위</b> 중등강도 합리적(COR 2a)<br><b>100 이상 또는 ≥75 백분위</b> 치료 시작(COR 1), 고강도<br><b>비게이트 CT</b> 경도 중등강도, 중등도 이상 고강도(COR 2a, 권고문)<br><b>경동맥 플라크</b> 정식 권고 없음. 경계·중간위험은 중등강도 고려, 저위험은 공동 의사결정',
+    rx:'<b>CAC 0</b> 경계·중간위험에서 유예 합리적(COR 2a), 3–7년 뒤 재검<br><b>1–99, &lt;75 백분위</b> 중등강도 합리적(COR 2a)<br><b>100 이상 또는 ≥75 백분위</b> 치료 시작(COR 1), 고강도<br><b>비게이트 CT</b> 경도 중등강도, 중등도 이상 고강도(COR 2a, 권고문)<br><b>경동맥 플라크</b> 정식 권고 없음. 본문은 위험도를 나누지 않고 치료 시작을 권장(e1191). 경계·중간위험은 중등강도 고려, 저위험은 시작 쪽으로 공동 의사결정',
     tgt:'1–99 &lt;100 · 100–999 &lt;70 (300 이상은 선택적 &lt;55) · ≥1000 &lt;55 · 경동맥 플라크는 확립된 목표 없음(&lt;100 참고)',
     tip:'CAC 0이어도 40세 초과 당뇨병·현재 흡연·FH·강한 조기 가족력에서는 유예하지 않습니다.' },
   { n:6, name:'고중성지방혈증', sub:'공복 ≥150 · 비공복 ≥175 mg/dL',
@@ -4428,7 +4428,7 @@ function ruleAscvd(P,S){
     const why=S.sevList.length?'중증 고콜레스테롤혈증('+S.sevList.join('·')+') — 4.2.4 권고 5':'지속적 고중성지방혈증(TG 150–999) — 고중성지방혈증 권고 2';
     return mkRec('ascvdPlus',{int:'high',cor:'1',t:55,pct:'50',nt:'dng',d:RX.highR,secPath:'vhr',by:S.sevList.length?'중증 고콜레스테롤혈증 동반':'지속적 고중성지방혈증 동반',
       ind:'2차 예방 + '+why+' (COR 1, LDL <55)',
-      n:'임상 ASCVD + '+why+': 최대내약 스타틴에서 LDL-C ≥55 또는 non-HDL-C ≥85이면 에제티미브, PCSK9 mAb 및/또는 bempedoic acid로 강화(COR 1). 목표: LDL-C &lt;55 mg/dL, non-HDL-C &lt;85 mg/dL.'});
+      n:'임상 ASCVD + '+why+': 최대내약 스타틴에서 LDL-C ≥55'+(S.sevList.length?' 또는':'이고')+' non-HDL-C ≥85이면 에제티미브, PCSK9 mAb 및/또는 bempedoic acid로 강화(COR 1). 목표: LDL-C &lt;55 mg/dL, non-HDL-C &lt;85 mg/dL.'});
   }
   return mkRec('ascvd',{int:'high',cor:'1',t:70,pct:'50',d:RX.highR,secPath:'asc',ind:'2차 예방 (ASCVD 기왕력, 비초고위험)',
     n:'고강도 스타틴 시작(COR 1). 목표: LDL-C ≥50% 감소, LDL-C &lt;70 mg/dL, non-HDL-C &lt;100 mg/dL.'
@@ -4446,7 +4446,8 @@ function ruleSevere(P,S){
   return mkRec('severe',{int:'high',cor:'1',t,ab:x1000?55:null,nt:t<100?'dng':'warn',d:RX.highR,by:x1000?'CAC ≥1000':null,sevWhy:why,
     ind:(S.sevNum.length?'중증 고콜레스테롤혈증('+S.sevNum.join('·')+')':'HeFH 확진 (중증 고콜레스테롤혈증 경로 준용)')+' — '+(x1000?'4.2.4 권고 4 + CAC ≥1000 (LDL <55)':why.length?'4.2.4 권고 4 (LDL <70)':'4.2.4 권고 3 (LDL <100)'),
     n:name+(why.length?' + '+why.join(' · '):', HeFH·추가 위험인자·무증상 죽상경화 없음')+`: 최대내약 스타틴 후 에제티미브, PCSK9 mAb 및/또는 bempedoic acid로 LDL-C &lt;${t} mg/dL, non-HDL-C &lt;${NH_TGT[t]} mg/dL 달성(COR 1).`
-      +(x1000?' CAC ≥1000의 목표(Figure 13)가 더 낮아 이를 적용합니다.':'')+' 2차 원인 배제, FH 유전자 검사 고려.'});
+      +(x1000?' CAC ≥1000의 목표(Figure 13)가 더 낮아 이를 적용합니다.':'')
+      +(!x1000&&!S.cacPos&&!P.heFH&&!rf.length&&subc?'<br><span style="font-size:11.5px;color:#5f5e5a"><b>(프로그램 해석)</b> 권고 4의 권고문에는 관상동맥 석회화만 적혀 있습니다. 다만 &lt;100을 제시한 권고 3은 무증상 죽상경화가 없는 경우이므로(e1198), 경동맥 플라크·ABI 저하도 &lt;70으로 봅니다.</span>':'')+' 2차 원인 배제, FH 유전자 검사 고려.'});
 }
 
 // 유지 투석: 4D·AURORA·SHARP에서 신규 시작의 이득 미확인. 신규 시작에 대한 정식 권고 등급은 없고, 복용 중 유지는 COR 2b (4.2.8.8 권고 3, e1223–1225)
@@ -4510,7 +4511,8 @@ function rulePrevent(P,S){
   if(risk<3){
     const why=[ldl>=160?'LDL-C 160–189 mg/dL':null, S.r30hi?'30년 ASCVD ≥10%':null].filter(Boolean).join(' · ');
     if(why) return mkRec('lowPlus',{int:'mod',cor:'2a',t:100,pct:'30',why,ind:'저위험 < 3% + '+why+' (COR 2a)',
-      n:'2026 ACC/AHA 1차 예방 알고리즘: 10년 위험 &lt;3%이나 '+why+'에 해당 → 중등강도 스타틴 시작이 합리적(COR 2a). 목표: LDL-C ≥30% 감소, LDL-C &lt;100 mg/dL, non-HDL-C &lt;130 mg/dL.'});
+      n:'2026 ACC/AHA 1차 예방 알고리즘: 10년 위험 &lt;3%이나 '+why+'에 해당 → 건강행동을 먼저 최적화한 뒤 중등강도 스타틴 시작이 합리적(COR 2a, e1194). 목표: LDL-C ≥30% 감소, LDL-C &lt;100 mg/dL, non-HDL-C &lt;130 mg/dL.'
+        +(P.age>59?'<br><span style="font-size:11.5px;color:#854f0b">▸ 권고 3의 권고문은 <b>30–59세</b>가 대상입니다(e1192). Figure 6에는 나이 제한이 없어 같은 권고로 표시하지만, 60세 이상에서는 근거가 더 약하므로 개별 판단합니다.</span>':'')});
     return mkRec('low',{c:'lo',l:'생활습관 교정',t:130,ind:'저위험 < 3% (PREVENT-ASCVD)',
       n:'건강행동 상담(COR 1). 스타틴 권고 대상 아님 — 알고리즘상 별도 LDL-C 목표는 제시되지 않음(표시된 &lt;130은 참고치).'});
   }
@@ -4558,7 +4560,7 @@ const CAC_GRADE={
     find:'Nongated CT 우연 발견 경도 CAC',tgtTxt:'≥30% 감소, LDL &lt;100, non-HDL &lt;130',
     n:'Nongated CT(흉부 CT 등)에서 우연히 발견된 경도 CAC: 2026 Figure 13 — 중등강도 스타틴 시작이 합리적(COR 2a). 목표: LDL-C ≥30% 감소, LDL-C &lt;100 mg/dL, non-HDL-C &lt;130 mg/dL.'}
 };
-const CAROTID_TXT='2026 ACC/AHA에는 경동맥 플라크에 대한 정식 권고(COR)가 없고, 본문에서 "CAC=0이어도 ASCVD 위험 상승과 연관되어 <b>LLT 시작을 권장</b>"(4.2.3.6)하나 "<b>구체적 LDL-C·non-HDL-C 목표를 권고할 근거는 불충분</b>"(4.2.7)하다고 기술합니다. ESC/EAS 2025는 영상으로 확인된 무증상 죽상경화를 중등도 위험 또는 치료 결정 경계에서의 위험수정인자로 고려합니다.';
+const CAROTID_TXT='2026 ACC/AHA에는 경동맥 플라크에 대한 정식 권고(COR)가 없고, 본문에서 "CAC=0이어도 ASCVD 위험 상승과 연관되어 <b>LLT 시작을 권장</b>"(4.2.3.6)하나 "<b>구체적 LDL-C·non-HDL-C 목표를 권고할 근거는 불충분</b>"(4.2.7)하다고 기술합니다. ESC/EAS 2025는 영상으로 확인된 무증상 죽상경화를 중등도 위험 또는 치료 결정 경계에서의 위험수정인자로 고려합니다. PREVENT는 무증상 죽상경화가 없는 성인에게 쓰도록 권고되어 있어(e1183), 플라크가 있으면 실제 위험이 계산값보다 높을 수 있습니다.';
 
 // 위험도 무관 COR 1 적응증(CKD·HIV)보다 약한 권고인가: 비처방, 목표 >100, 또는 '고려'·COR 2a 수준
 function weakerThanCor1(r){ return !r.int||r.ldlTgt==null||r.ldlTgt>100||r.con||(r.cor!=='1'&&r.id!=='dmHigh'); }
@@ -4578,8 +4580,8 @@ function applyModifiers(P,S,r){
     // '강한' 조기 가족력도 제외 대상이나 입력은 가족력 유무뿐이므로 안내 문구로 표시
     const fam=P.famHx?' <b>조기 ASCVD 가족력이 강하면(여러 1촌) 유예 대상에서 제외됩니다</b> — 가족력의 정도를 확인하십시오.':'';
     r=P.carotid
-      ? mkRec('cac0Carotid',{int:'mod',con:true,t:100,nt:'warn',ind:'CAC = 0 + 경동맥 plaque ≥1.5 mm — 상충 소견, 공동 의사결정',
-          n:'CAC=0으로 경계·중간위험에서 스타틴 유예가 합리적(COR 2a)이나, 경동맥 plaque ≥1.5 mm로 <b>죽상경화가 이미 확인</b>되어 유예 근거가 약화됩니다(CAC=0은 석회화 관상동맥 plaque가 없다는 의미이며, 비석회화 plaque·타 혈관의 죽상경화를 배제하지 않음).'+fam+'<br>가이드라인에 이 조합에 대한 명시적 권고는 없습니다 → <b>중등강도 스타틴 vs 생활습관 교정 후 재평가</b>를 환자와 공동 의사결정으로 결정합니다. 스타틴 시 LDL-C 목표 &lt;100 mg/dL, non-HDL-C &lt;130 mg/dL.'})
+      ? mkRec('cac0Carotid',{int:'mod',con:true,t:100,nt:'warn',ind:'CAC = 0 + 경동맥 plaque ≥1.5 mm — LLT 시작 권장(ACC/AHA 본문), 정식 권고 등급 없음',
+          n:'CAC=0으로 경계·중간위험에서 스타틴 유예가 합리적(COR 2a)이나, 경동맥 plaque ≥1.5 mm로 <b>죽상경화가 이미 확인</b>되어 유예 근거가 약화됩니다(CAC=0은 석회화 관상동맥 plaque가 없다는 의미이며, 비석회화 plaque·타 혈관의 죽상경화를 배제하지 않음).'+fam+'<br>이 조합에 대한 정식 권고(COR)는 없으나, 지침 본문은 <b>CAC=0이어도 경동맥 플라크가 있으면 위험이 높다며 LLT 시작을 권장</b>합니다(e1191) → <b>중등강도 스타틴을 시작하는 쪽</b>으로 환자와 공동 의사결정합니다. 스타틴 시 LDL-C 목표 &lt;100 mg/dL, non-HDL-C &lt;130 mg/dL.'})
       : mkRec('cac0',{l:'생활습관 교정 (CAC=0)',t:100,nt:'suc',ind:'CAC = 0 — 경계·중간위험에서 스타틴 유예 합리적 (COR 2a)',
           n:'CAC=0: 2026 ACC/AHA Section 4.2.3.6에 따라 경계·중간위험군에서 스타틴 유예가 합리적입니다(COR 2a). <b>유예 시 3–7년 후 CAC 재검</b>을 고려합니다.'+fam+' LDL 목표보다는 생활습관 교정과 주기적 추적 관찰을 우선합니다.'});
   }
@@ -4588,7 +4590,7 @@ function applyModifiers(P,S,r){
     if(risk>=3&&(r.ldlTgt==null||r.ldlTgt>100)) r=mkRec('carotid',{int:'mod',con:true,t:100,nt:'warn',by:'경동맥 plaque',ind:'경동맥 plaque ≥1.5 mm — LLT 시작 권장(ACC/AHA 본문) · 위험수정인자(ESC/EAS 2025)',
       n:'경동맥 plaque ≥1.5 mm: '+CAROTID_TXT+' CAC와 달리 위험도 무관·목표치 확정 적응증이 아니므로, 경계·중간위험에서 중등강도 스타틴을 고려하며 LDL-C &lt;100 mg/dL를 참고치로 사용합니다(확립된 가이드라인 목표는 아님).'});
     else if(risk<3&&r.c==='lo') r=mkRec('carotidLow',{int:'mod',con:true,l:'공동 의사결정 — 중등강도',t:100,nt:'warn',by:'경동맥 plaque',ind:'저위험 < 3% + 경동맥 plaque ≥1.5 mm — 공동 의사결정 (정식 권고 없음)',
-      n:'PREVENT 저위험(&lt;3%)이지만 경동맥 plaque ≥1.5 mm로 죽상경화가 확인되었습니다. '+CAROTID_TXT+' 저위험 권고(4.2.3.7)에는 플라크에 대한 언급이 없습니다.<br>▸ <b>중등강도 스타틴 vs 생활습관 교정 후 재평가</b>를 환자와 공동 의사결정으로 정합니다. 스타틴을 시작하면 LDL-C &lt;100 mg/dL를 참고치로 사용합니다(확립된 목표 아님).'});
+      n:'PREVENT 저위험(&lt;3%)이지만 경동맥 plaque ≥1.5 mm로 죽상경화가 확인되었습니다. '+CAROTID_TXT+' 저위험 권고(4.2.3.7)에는 플라크에 대한 언급이 없지만, 본문의 LLT 시작 권장(e1191)은 위험도를 나누지 않았습니다.<br>▸ <b>중등강도 스타틴을 시작하는 쪽</b>으로 환자와 공동 의사결정합니다. 스타틴을 시작하면 LDL-C &lt;100 mg/dL를 참고치로 사용합니다(확립된 목표 아님).'});
   }
 
   if(S.hivAbs){
@@ -4660,7 +4662,7 @@ function classify(P,S,rec){
 
 /* ── 위험도 무관 적응증 목록 (배너·배지·EMR 공용) ── */
 const ABS_DEFAULT=[
-  {key:'ascvd',label:'ASCVD 기왕력 (2차 예방)',basis:'심근경색, 뇌졸중, TIA, ACS, 관상동맥 재개통술, 말초동맥질환 등'},
+  {key:'ascvd',label:'ASCVD 기왕력 (2차 예방)',basis:'심근경색, 뇌졸중, TIA, ACS, 관상동맥·기타 동맥 재개통술, 말초동맥질환 등'},
   {key:'ldl190',label:'LDL-C ≥190 / non-HDL-C ≥220 / apoB ≥140 mg/dL (중증 고콜레스테롤혈증 / FH 의심)',basis:'누적 LDL 노출 과다, 가족성 고콜레스테롤혈증 감별 필요'},
   {key:'cac',label:'CAC >0 (무증상 죽상경화)',basis:'2026 ACC/AHA Figure 13 — CAC 1–99 & &lt;75 백분위: 중등강도(COR 2a) · 100–299 또는 ≥75 백분위, 300–999, ≥1000: LLT 시작(COR 1) · Nongated CT 우연 발견: 경도 중등강도 / 중등도~고도 고강도(COR 2a, 권고문)'},
   {key:'ckd',label:'CKD 3기 이상 (eGFR <60, 비투석, 40–75세)',basis:'LDL-C 70–189 mg/dL에서 위험도 무관 중등강도 스타틴(COR 1); 투석 환자는 별도 판단'},
@@ -5248,7 +5250,7 @@ function htgInfo(D){
     emr=`고중성지방혈증(TG ${tg} mg/dL, ${fs}, ≥500): 2차 원인·생활습관 교정, 스타틴 등 LLT 최대화${persist?'':', 공복 재검으로 지속 확인'} 후 fibrate/처방 omega-3 추가 고려(COR 2a)${tg>=1000?', 췌장염 예방 우선·FCS 선별 고려':''}`;
   } else if(ascvd){
     group='ASCVD + 고중성지방혈증 (Figure 15)';
-    steps.push(li(`③ 스타틴 및 기타 LDL-C 강하 치료 최대화 — 고TG 권고 2: 최대내약 스타틴에서 LDL-C ≥55 또는 non-HDL-C ≥85이면 강화 (목표 &lt;55 / &lt;85) ${cor('1')}`));
+    steps.push(li(`③ 스타틴 및 기타 LDL-C 강하 치료 최대화 — 고TG 권고 2: 최대내약 스타틴에서 LDL-C ≥55이고 non-HDL-C ≥85이면 강화 (목표 &lt;55 / &lt;85) ${cor('1')}`));
     if(!persist){ steps.push(persistNote); emr=`고중성지방혈증(TG ${tg} mg/dL, ${fs}) + ASCVD: 2차 원인·생활습관 교정, LDL-C 강하 치료 최대화 후 지속적 공복 TG 150–499 여부 재평가`; }
     else if(age<50){ steps.push(li(`▸ <b>IPE</b>: 권고 4의 대상은 <b>50세 이상</b> (현재 ${age}세) — 권고 대상 아님. REDUCE-IT의 ASCVD 등록 기준은 45세 이상`)); emr=`지속적 고중성지방혈증(TG ${tg} mg/dL) + ASCVD: LDL-C 강하 치료 최대화. IPE는 권고 연령(50세 이상) 미만`; }
     else if(!onStatin){ steps.push(li(`④ 최대내약 스타틴 치료 후 재평가 — LDL-C &lt;100 · non-HDL-C &lt;130 도달 시 <b>IPE</b> 고려 ${cor('2b')}`)); emr=`고중성지방혈증(TG ${tg} mg/dL) + ASCVD: 최대내약 스타틴 후 LDL-C <100·non-HDL-C <130 도달 시 IPE 고려(COR 2b)`; }
@@ -5483,7 +5485,7 @@ function makeEmrSummary(D, activeEnhLabels){
       riskPrefixCc,
       `CAC = 0 (경계·중간위험에서 스타틴 유예 합리적, COR 2a)이나, 경동맥 초음파상 plaque ≥1.5 mm가 확인되어 죽상경화가 존재함 — 유예 근거가 약화됨`,
       famHxCc,
-      `CAC=0 + 경동맥 plaque 조합에 대한 가이드라인의 명시적 권고는 없음 → 중등강도 스타틴 vs 생활습관 교정 후 재평가를 환자와 공동 의사결정으로 결정`,
+      `정식 권고 등급은 없으나 2026 ACC/AHA 본문은 CAC=0이어도 경동맥 plaque가 있으면 LLT 시작을 권장함(e1191) → 중등강도 스타틴 시작 쪽으로 환자와 공동 의사결정`,
       `치료 전 LDL-C는 ${ldl} mg/dL이며, ${txState}스타틴 시 LDL-C 목표는 <${dispLdlTgt} mg/dL`,
       onStatin ? `${stSent('중등강도','고려')}하며, ${addonText}` : '',
       ckdLine,
@@ -5534,7 +5536,7 @@ function makeEmrSummary(D, activeEnhLabels){
       ? ageRangeNote
       : `PREVENT 2023 기준 10-year ASCVD risk는 ${rf(prevAscvd)}%로 ${riskLabel}에 해당`;
     const loEnhLine = (activeEnhLabels && activeEnhLabels.length)
-      ? `확인된 위험증강인자 (${activeEnhLabels.length}개): ${activeEnhLabels.join('; ')}${acc.c==='lo'?' — 저위험(<3%)에서는 처방 결정에 반영되지 않음':''}`
+      ? `확인된 위험증강인자 (${activeEnhLabels.length}개): ${activeEnhLabels.join('; ')}${acc.c==='lo'?' — 저위험(<3%)에서는 개수만으로 처방하지 않으며, 여러 개이면 임상 판단으로 고려 가능':''}`
       : '';
     return bl([
       riskPrefix,
@@ -5549,10 +5551,10 @@ function makeEmrSummary(D, activeEnhLabels){
   // 위험증강인자 목록 문장 (불릿 1줄)
   const lowStatin = acc.id==='lowPlus';
   const enhLine = (activeEnhLabels && activeEnhLabels.length > 0 && (acc.c==='mo'||acc.c==='hi') && !anyAbs && !carotidOverride)
-    ? `확인된 위험증강인자 (${activeEnhLabels.length}개): ${activeEnhLabels.join('; ')}${acc.dmPath?' (당뇨병 경로 판단에는 미반영)':''}${lowStatin?' — 저위험(<3%)에서는 처방 결정에 반영되지 않음':''}`
+    ? `확인된 위험증강인자 (${activeEnhLabels.length}개): ${activeEnhLabels.join('; ')}${acc.dmPath?' (당뇨병 경로 판단에는 미반영)':''}${lowStatin?' — 저위험(<3%)에서는 개수만으로 처방하지 않으며, 여러 개이면 임상 판단으로 고려 가능':''}`
     : '';
   const lowStatinLine = lowStatin
-    ? `저위험(<3%)이나 ${acc.why} 조건에 해당하여 중등강도 스타틴 시작이 합리적 (2026 ACC/AHA 1차 예방 알고리즘, COR 2a)`
+    ? `저위험(<3%)이나 ${acc.why} 조건에 해당하여 중등강도 스타틴 시작이 합리적 (2026 ACC/AHA 1차 예방 알고리즘, COR 2a${P.age>59?'; 권고문 대상은 30–59세이므로 개별 판단':''})`
     : '';
 
   if(anyAbs){
@@ -5604,9 +5606,9 @@ function makeEmrSummary(D, activeEnhLabels){
     return bl([
       riskPrefixCl,
       `경동맥 초음파상 plaque ≥1.5 mm가 확인됨`,
-      `2026 ACC/AHA 정식 권고 없음 — 본문상 LLT 시작 권장, 구체적 LDL-C 목표 근거 불충분, 저위험 권고에는 언급 없음`,
+      `2026 ACC/AHA 정식 권고 없음 — 본문상 LLT 시작 권장, 구체적 LDL-C 목표 근거 불충분`,
       `치료 전 LDL-C는 ${ldl} mg/dL이며, 스타틴 시작 시 LDL-C <100 mg/dL를 참고치로 함 (확립된 목표 아님)`,
-      `중등강도 스타틴 vs 생활습관 교정 후 재평가를 환자와 공동 의사결정으로 결정`,
+      `본문의 권장은 위험도를 나누지 않으므로(e1191) 중등강도 스타틴 시작 쪽으로 환자와 공동 의사결정`,
       tgLine,
       nntLine
     ]);
@@ -6377,8 +6379,8 @@ function upd(){
   if(P.carotid&&!ascvd&&!dialysis){
     g('accRecOut').innerHTML+=`<div style="margin-top:8px;padding:10px 12px;background:#e6f1fb;border-radius:8px;border-left:4px solid #185fa5">
       <div style="font-size:12.5px;font-weight:700;color:#185fa5;margin-bottom:4px">▲ 경동맥 초음파 plaque ≥1.5 mm 확인 — 정식 권고(COR) 없음 · 목표치 미확립</div>
-      <div style="font-size:13.5px;color:#1a1a18;line-height:1.6">경동맥 plaque는 <b>위험도와 무관하게 스타틴을 자동 처방하는 적응증이 아닙니다.</b> 2026 ACC/AHA에는 경동맥 플라크에 대한 정식 권고(COR)가 없고, 본문에서 "CAC=0이어도 ASCVD 위험 상승과 연관되어 <b>LLT 시작을 권장</b>"(4.2.3.6)하나 "<b>구체적 LDL-C·non-HDL-C 목표를 권고할 근거는 불충분</b>"(4.2.7)하다고 기술합니다. ESC/EAS 2025는 영상으로 확인된 무증상 죽상경화를 중등도 위험 또는 치료 결정 경계에서의 위험수정인자로 고려합니다. 본 도구는 경계·중간위험에서는 중등강도 스타틴 고려, 저위험에서는 공동 의사결정으로 표시합니다.</div>
-      <div style="font-size:11.5px;color:#185fa5;margin-top:5px;line-height:1.5">※ 비폐쇄성 plaque (&lt;50% 협착): LDL-C &lt;100 mg/dL 참고치 + 생활습관 교정 (가이드라인 확립 목표 아님)<br>※ 취약하거나 50–69% 협착: LDL-C &lt;70 mg/dL + 항혈소판 치료 고려 (본 지질 가이드라인 외 — 임상 판단)<br>${(acc.id==='cac0Carotid')?'※ CAC=0이 함께 확인됨 — 두 소견이 상충하므로 상단 권고(공동 의사결정)를 따릅니다.':'※ CAC &gt;0이 함께 확인된 경우 CAC 기준을 우선 적용합니다.'}</div>
+      <div style="font-size:13.5px;color:#1a1a18;line-height:1.6">경동맥 plaque는 <b>위험도와 무관하게 스타틴을 자동 처방하는 적응증이 아닙니다.</b> 2026 ACC/AHA에는 경동맥 플라크에 대한 정식 권고(COR)가 없고, 본문에서 "CAC=0이어도 ASCVD 위험 상승과 연관되어 <b>LLT 시작을 권장</b>"(4.2.3.6)하나 "<b>구체적 LDL-C·non-HDL-C 목표를 권고할 근거는 불충분</b>"(4.2.7)하다고 기술합니다. ESC/EAS 2025는 영상으로 확인된 무증상 죽상경화를 중등도 위험 또는 치료 결정 경계에서의 위험수정인자로 고려합니다. 본 도구는 경계·중간위험에서는 중등강도 스타틴 고려, 저위험에서는 시작 쪽의 공동 의사결정으로 표시합니다. PREVENT는 무증상 죽상경화가 없는 성인에게 쓰도록 권고되어 있어(e1183), 실제 위험이 계산값보다 높을 수 있습니다.</div>
+      <div style="font-size:11.5px;color:#185fa5;margin-top:5px;line-height:1.5">※ 비폐쇄성 plaque (&lt;50% 협착): LDL-C &lt;100 mg/dL 참고치 + 생활습관 교정 (가이드라인 확립 목표 아님)<br>※ 취약하거나 50% 이상 협착: LDL-C &lt;70 mg/dL + 항혈소판 치료 고려 (본 지질 가이드라인 외 — 임상 판단)<br>※ 같은 쪽 TIA·뇌졸중이 있었거나 경동맥 내막절제술·스텐트를 받았으면 임상 ASCVD이므로 2차 예방으로 입력합니다.<br>${(acc.id==='cac0Carotid')?'※ CAC=0이 함께 확인됨 — CAC=0보다 플라크 소견을 우선하여, 스타틴을 시작하는 쪽으로 공동 의사결정합니다(e1191).':'※ CAC &gt;0이 함께 확인된 경우 CAC 기준을 우선 적용합니다.'}</div>
     </div>`;
   }
 
@@ -6430,13 +6432,13 @@ function upd(){
     const cacDecided = acc.id==='cac0' || acc.id==='cac0Carotid';
     const impHtml=(acc.id==='carotidLow')
       ?`<div style="margin-top:8px;padding:7px 11px;background:#f8f7f5;border-radius:8px;border-left:3px solid #b4b2a9">
-            <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">위험증강인자 ${nE}개 확인 — 저위험(&lt;3%)에서 위험증강인자는 처방 결정에 쓰이지 않음</div>
+            <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">위험증강인자 ${nE}개 확인 — 저위험(&lt;3%)에서는 개수만으로 처방하지 않음</div>
             <div style="font-size:12.5px;color:#5f5e5a;line-height:1.6">현재 표시된 <b>공동 의사결정</b>은 위험증강인자 개수가 아니라 <b>경동맥 플라크(죽상경화 확인)</b>에 따른 것입니다.</div>
           </div>`
       : cacDecided
       ?`<div style="margin-top:8px;padding:7px 11px;background:#f8f7f5;border-radius:8px;border-left:3px solid #b4b2a9">
-            <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">위험증강인자 ${nE}개 확인 — 최종 권고는 CAC 결과로 재분류됨</div>
-            <div style="font-size:12.5px;color:#5f5e5a;line-height:1.6">위험증강인자는 스타틴 쪽 근거이나, CAC 검사가 시행되어 CPR 흐름(Calculate → Personalize → <b>Reclassify</b>)에 따라 CAC 결과가 최종 권고에 우선 반영됩니다${(acc.id==='cac0Carotid')?'. 경동맥 plaque는 위험증강인자로 함께 집계되어 있습니다':''}. 현재 권고: <b>${acc.l}</b></div>
+            <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">위험증강인자 ${nE}개 확인 — ${acc.id==='cac0Carotid'?'CAC=0이지만 플라크 소견을 우선함':'최종 권고는 CAC 결과로 재분류됨'}</div>
+            <div style="font-size:12.5px;color:#5f5e5a;line-height:1.6">${acc.id==='cac0Carotid'?'CAC=0은 스타틴을 미루는 근거이지만, 경동맥 플라크로 죽상경화가 확인되어 그 근거가 약해집니다. 이 개수에는 경동맥 플라크도 들어 있습니다':'위험증강인자는 스타틴 쪽 근거이나, CAC 검사가 시행되어 CPR 흐름(Calculate → Personalize → <b>Reclassify</b>)에 따라 CAC 결과가 최종 권고에 우선 반영됩니다'}. 현재 권고: <b>${acc.l}</b></div>
           </div>`
       : anyAbs
       ?`<div style="margin-top:8px;padding:7px 11px;background:#f8f7f5;border-radius:8px;border-left:3px solid #b4b2a9">
@@ -6454,14 +6456,14 @@ function upd(){
         </div>`
       : (acc.id==='lowPlus')
         ?`<div style="margin-top:8px;padding:7px 11px;background:#f8f7f5;border-radius:8px;border-left:3px solid #b4b2a9">
-            <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">위험증강인자 ${nE}개 확인 — 저위험(&lt;3%)이므로 처방 결정에는 반영되지 않음</div>
-            <div style="font-size:12.5px;color:#5f5e5a;line-height:1.6">위험증강인자는 경계·중간위험에서 스타틴 결정을 보조합니다. 현재 권고(<b>${acc.l}</b>)는 위험증강인자가 아니라 <b>${acc.why||''}</b> 조건에 따른 것입니다 (2026 ACC/AHA 1차 예방 알고리즘, COR 2a).</div>
+            <div style="font-size:11.5px;font-weight:700;color:#5f5e5a;margin-bottom:2px">위험증강인자 ${nE}개 확인 — 저위험(&lt;3%)에서는 개수만으로 처방하지 않음</div>
+            <div style="font-size:12.5px;color:#5f5e5a;line-height:1.6">위험증강인자는 주로 경계위험에서 스타틴 결정을 보조하며, 저위험에서도 많으면 고려 요인이 됩니다(e1194). 현재 권고(<b>${acc.l}</b>)는 위험증강인자가 아니라 <b>${acc.why||''}</b> 조건에 따른 것입니다 (2026 ACC/AHA 1차 예방 알고리즘, COR 2a).</div>
           </div>`
       : (ageOutOfRange || acc.dmPath || !acc.int || isLowRisk)
         ?`<div style="margin-top:8px;padding:7px 11px;background:#f8f7f5;border-radius:8px;border-left:3px solid #b4b2a9">
             <div style="font-size:11.5px;font-weight:700;color:#5f5e5a">위험증강인자 ${nE}개 확인 — ${ageOutOfRange?'PREVENT 적용 연령 밖이므로 참고 정보로만 표시'
               :acc.dmPath?'당뇨병 경로에서는 강도 결정에 쓰이지 않음'
-              :isLowRisk?'저위험(&lt;3%)에서는 스타틴 결정에 쓰이지 않음 (경계·중간위험에서만 결정을 보조)'
+              :isLowRisk?'저위험(&lt;3%)에서는 개수만으로 처방하지 않음. 다만 위험증강인자가 많으면 LLT를 고려할 수 있음(본문 e1194, 권고 등급 없음)'
               :'위 권고의 판단 근거에 포함됨'}</div>
           </div>`
         :`<div style="margin-top:8px;padding:7px 11px;background:#eaf3de;border-radius:8px;border-left:3px solid #639922">
